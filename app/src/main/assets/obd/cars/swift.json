@@ -14,7 +14,8 @@
  "fuel_price": 103.0,
  "currency": "₹",
  "match": {
-  "cal_prefix": "33920"
+  "cal_prefix": "33920",
+  "vin_prefix": "MA3"
  },
  "source": "Maruti spec sheet; calibration number 33920-75J2 read from the engine computer"
 }

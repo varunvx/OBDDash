@@ -52,17 +52,52 @@ def car_dir(cid=None):
     return d
 
 
+def _fits(m, vin, cal_ids):
+    """True when every rule in a profile's "match" block agrees with this car."""
+    if not m:
+        return False
+    if m.get("vin") and m["vin"] != vin:
+        return False
+    if m.get("vin_prefix") and not (vin and vin.startswith(m["vin_prefix"])):
+        return False
+    if m.get("cal_prefix") and not any((c or "").startswith(m["cal_prefix"]) for c in cal_ids or ()):
+        return False
+    return True
+
+
 def match(vin=None, cal_ids=()):
-    """Which profile does this car look like? VIN first, then calibration-number prefix."""
-    for cid in ids():
-        m = load(cid).get("match", {})
-        if vin and m.get("vin") == vin:
+    """Which profile does this car look like?
+
+    1. a profile whose saved VIN is this car's VIN;
+    2. a profile all of whose rules (vin_prefix, cal_prefix) fit this car;
+    3. if the active profile's rules say it is a different car, the profile with no rules
+       (the owner's own car, e.g. i20.json), so a sample car's profile never sticks to a live car.
+    """
+    profiles = {cid: load(cid).get("match", {}) for cid in ids()}
+    if vin:
+        for cid, m in profiles.items():
+            if m.get("vin") == vin:
+                return cid
+    for cid, m in profiles.items():
+        if _fits(m, vin, cal_ids):
             return cid
-    for cid in ids():
-        m = load(cid).get("match", {})
-        if m.get("cal_prefix") and any((c or "").startswith(m["cal_prefix"]) for c in cal_ids or ()):
-            return cid
+    act = profiles.get(active_id(), {})
+    if act and not _fits(act, vin, cal_ids):
+        free = [cid for cid, m in profiles.items() if not m]
+        if free:
+            return free[0]
     return None
+
+
+def learn_vin(cid, vin):
+    """Remember this car's VIN in its profile (on this device only) so it is recognised next time."""
+    if not vin or "•" in vin:
+        return
+    p = load(cid)
+    if p.get("match"):
+        return              # profile already has its own rules (a sample car): never re-bind it
+    p["match"] = {"vin": vin}
+    save(p)
 
 
 def listing():

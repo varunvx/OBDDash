@@ -91,7 +91,10 @@ public class EngineService extends Service {
         SharedPreferences prefs = getSharedPreferences("obd", MODE_PRIVATE);
         try {
             if ("replay".equals(mode)) {
-                if (active.exists()) prefs.edit().putString("car_before_replay", readText(active)).apply();
+                // Only the first replay remembers the user's car: a second replay in a row would
+                // otherwise remember the sample car (Creta) and live mode would start as that car.
+                if (active.exists() && !prefs.contains("car_before_replay"))
+                    prefs.edit().putString("car_before_replay", readText(active)).apply();
             } else {
                 String saved = prefs.getString("car_before_replay", null);
                 if (saved != null) {

@@ -14,7 +14,8 @@
  "fuel_price": 103.0,
  "currency": "₹",
  "match": {
-  "cal_prefix": "GAGS"
+  "cal_prefix": "GAGS",
+  "vin_prefix": "MALC281C"
  },
  "source": "Owner's manual and VIN"
 }

@@ -807,8 +807,10 @@ class CarReader(threading.Thread):
         v["profile"] = car_profile()
         guess = cars.match(v.get("vin"), v.get("calibration_ids") or [])
         if guess and guess != cars.active_id():
-            self.switch_car(guess, f"recognised by {'VIN' if v.get('vin') else 'calibration number'}")
+            self.switch_car(guess, f"recognised by VIN {v.get('vin')!r} / calibration {v.get('calibration_ids')}")
             raise RuntimeError(f"this is the {cars.load(guess).get('short', guess)}; switching profile")
+        if not self.s.conn.get("replay"):
+            cars.learn_vin(cars.active_id(), v.get("vin"))
         with self.s.lock:
             self.s.vehicle = v
             self.s.bump()
