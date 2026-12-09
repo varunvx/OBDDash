@@ -986,6 +986,13 @@ class CarReader(threading.Thread):
                     msgs = self.raw_msgs(f"01{pid:02X}")
                     with self.s.lock:
                         self.s.unknown[f"01 {pid:02X}"] = " ".join(bytes(m.data).hex(" ").upper() for m in msgs) if msgs else None
+                        # PID 67 (engine coolant temperature, sensors A/B): newer cars report coolant here instead of
+                        # PID 05, and python-obd doesn't decode it. A bit 0 = sensor A present, B = temp + 40 °C.
+                        if pid == 0x67 and msgs and not any(c.name == "COOLANT_TEMP" for c in self.live_cmds):
+                            d = bytes(msgs[0].data)
+                            if len(d) >= 4 and d[2] & 1:
+                                self.s.set_live("COOLANT_TEMP", "Engine Coolant Temperature (PID 67)", float(d[3] - 40), "°C", 1, 0x67)
+                                self.csv.writerow([f"{time.time():.3f}", "COOLANT_TEMP", f"{d[3] - 40}", "°C"])
             got = 0
             now = time.time()
             with self.s.lock:

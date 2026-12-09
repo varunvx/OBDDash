@@ -70,7 +70,7 @@ fun LiveScreen(vm: DashViewModel, d: Dash) {
 private fun HeroTiles(d: Dash, history: Map<String, List<Float>>, g: Glossary) {
     data class Mini(val label: String, val r: Reading?, val note: (Double?) -> String?)
     val minis = listOf(
-        Mini("Engine temperature", d["COOLANT_TEMP"]) { v -> v?.let { if (it < 70) "Warming up" else if (it <= 105) "Normal" else "Hot" } },
+        Mini("Engine temperature", d["COOLANT_TEMP"] ?: d["HY_ECM_COOLANT_TEMP"]) { v -> v?.let { if (it < 70) "Warming up" else if (it <= 105) "Normal" else "Hot" } },
         Mini("Battery", d["ELM_VOLTAGE"] ?: d["CONTROL_MODULE_VOLTAGE"]) { v ->
             v?.let { if (it >= 13.5) "Charging" else if (it >= 12.4) "Good" else if (it >= 12) "Low" else "Very low" }
         },
@@ -162,7 +162,11 @@ fun explainFor(r: Reading?, g: Glossary): Explain? {
 private fun liveGroups(d: Dash, g: Glossary): List<Pair<String, List<LiveItem>>> {
     val buckets = LinkedHashMap<String, MutableList<LiveItem>>()
     fun add(group: String, row: LiveItem) = buckets.getOrPut(group) { mutableListOf() }.add(row)
+    // Some Hyundai formulas are for other models: on cars without a 48 V/AGM battery monitor these read
+    // fixed defaults (6 V, -40 °C), so hide them unless the voltage is believable.
+    val noBms = (d["HY_BMS_AUXILLARY_BATTERY_VOLTAGE"]?.value ?: 0.0) < 9.0
     for (r in d.live) {
+        if (noBms && r.name.startsWith("HY_BMS_")) continue
         val f = g.field(r.name)
         val group = when {
             r.name.startsWith("DEC_") || r.name.startsWith("HY_") -> r.group ?: "Hidden data"

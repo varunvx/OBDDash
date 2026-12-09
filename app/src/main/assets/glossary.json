@@ -130,7 +130,8 @@
   "DISTANCE_SINCE_DTC_CLEAR": {
    "label": "Since fault memory was reset",
    "group": "History",
-   "info": "Distance driven since the engine's fault memory was last cleared, by a mechanic's scan tool or by disconnecting the battery."
+   "info": "Distance driven since the engine's fault memory was last cleared, by a mechanic's scan tool or by disconnecting the battery.",
+   "normal": "This is not the odometer. If the memory was never cleared it is close to the car's total distance, but it can differ from the dashboard odometer by a few hundred km: the engine computer keeps its own count, which may include running before the car was delivered."
   },
   "WARMUPS_SINCE_DTC_CLEAR": {
    "label": "Warm-ups since reset",
