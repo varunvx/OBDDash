@@ -28,9 +28,34 @@ def active_id():
 
 def active():
     try:
-        return load(active_id())
+        p = load(active_id())
     except Exception:
         return {}
+    p.update(settings())          # the user's own values (e.g. fuel price) win over the shipped profile
+    return p
+
+
+def _settings_file(cid=None):
+    # Always the real per-car folder, not the recorded drive's throwaway copy (OBD_DATA_ROOT).
+    d = os.path.join(LOGS, cid or active_id())
+    os.makedirs(d, exist_ok=True)
+    return os.path.join(d, "settings.json")
+
+
+def settings(cid=None):
+    """Per-car values the user changed in the app. Kept with the car's logs, so app updates don't reset them."""
+    try:
+        with open(_settings_file(cid), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def set_setting(key, value, cid=None):
+    s = settings(cid)
+    s[key] = value
+    with open(_settings_file(cid), "w", encoding="utf-8") as f:
+        json.dump(s, f, indent=1)
 
 
 def set_active(cid):

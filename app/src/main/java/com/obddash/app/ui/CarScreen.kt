@@ -69,7 +69,7 @@ fun CarScreen(vm: DashViewModel, d: Dash) {
                 KeyValue("Engine", p?.engine ?: "—")
                 KeyValue("Fuel tank", p?.fuelTank ?: "—")
                 KeyValue("Battery", p?.battery ?: "—")
-                KeyValue("Petrol price", p?.fuelPrice?.let { "${p.currency}${Fmt.num(it)} per litre" } ?: "—")
+                FuelPriceRow(vm, p?.fuelPrice, p?.currency ?: "₹")
                 v.maker?.let { KeyValue("Made by", it) }
                 if (v.modelYears.isNotEmpty()) KeyValue("Model year (from VIN)", v.modelYears.joinToString(" or "))
                 p?.source?.let {

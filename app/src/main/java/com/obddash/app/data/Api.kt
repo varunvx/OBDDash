@@ -86,6 +86,7 @@ object Api {
     suspend fun scanModules() = post("/api/modules")
     suspend fun wake() = post("/api/wake")
     suspend fun focus(minutes: Int) = post("/api/focus?minutes=$minutes")
+    suspend fun setFuelPrice(perLitre: Double) = post("/api/price?value=$perLitre")
     suspend fun switchCar(id: String) = post("/api/car?id=" + enc(id))
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")

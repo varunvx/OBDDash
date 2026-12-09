@@ -1727,6 +1727,20 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as e:
                 return self.send(400, json.dumps({"error": str(e)}))
             return self.send(200, '{"ok":true}')
+        if u.path == "/api/price":
+            # Fuel price per litre, saved for this car; the trip cost uses it from now on.
+            try:
+                price = round(float(qs.get("value", [""])[0]), 2)
+            except ValueError:
+                price = 0
+            if not 1 <= price <= 10000:
+                return self.send(400, '{"error":"price must be a number per litre"}')
+            cars.set_setting("fuel_price", price)
+            with STATE.lock:
+                STATE.trip.price = price
+                STATE.vehicle.setdefault("profile", {})["fuel_price"] = price
+                STATE.bump()
+            return self.send(200, json.dumps({"ok": True, "price": price}))
         if u.path == "/api/fill/start":
             with STATE.lock:
                 STATE.trip.fill_start()

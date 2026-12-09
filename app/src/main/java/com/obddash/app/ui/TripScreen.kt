@@ -83,8 +83,9 @@ fun TripScreen(vm: DashViewModel, d: Dash, onOpenTrip: (String) -> Unit) {
                     t.ended != null && t.started != null -> "Trip summary · ${Fmt.dur(t.ended - t.started)} long · ended ${Fmt.ago(t.ended, d.now)}"
                     t.active && t.started != null -> "Trip running for ${Fmt.dur(d.now - t.started)} · hidden-data decoding is on"
                     else -> "Counting since the dashboard started ${Fmt.ago(t.started, d.now)}. Press Start trip for a fresh trip"
-                } + (t.price?.let { " · petrol at $cur${Fmt.num(it)}/L" } ?: "") + (t.method?.let { " · fuel from $it" } ?: "")
+                } + (t.method?.let { " · fuel from $it" } ?: "")
                 Text(since, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FuelPriceRow(vm, t.price, cur)
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (t.active) {
