@@ -73,6 +73,7 @@ object Api {
 
     suspend fun cars(): List<CarChoice> = Parse.cars(JSONArray(call("/api/cars")))
     suspend fun trips(): List<SavedTrip> = JSONArray(call("/api/trips")).mapObj { Parse.savedTrip(it) }
+    suspend fun tripCsv(id: String): String = call("/api/trips/" + enc(id) + ".csv")
     suspend fun trip(id: String): SavedTrip = Parse.savedTrip(JSONObject(call("/api/trips/" + enc(id))))
 
     suspend fun post(path: String): JSONObject = JSONObject(call(path, "POST").ifBlank { "{}" })

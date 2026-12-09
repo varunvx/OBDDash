@@ -66,6 +66,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.2")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // Trip route map on OpenStreetMap tiles (no API key)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }
 
 chaquopy {

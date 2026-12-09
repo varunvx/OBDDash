@@ -37,6 +37,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -267,6 +269,7 @@ private data class ChartSpec(val key: String, val label: String, val unit: Strin
 
 private val CHARTS = listOf(
     ChartSpec("SPEED", "Road speed", "km/h", 0),
+    ChartSpec("KMPL", "Mileage at that moment", "km/L", 1),
     ChartSpec("RPM", "Engine speed", "rpm", 0),
     ChartSpec("LPH", "Fuel being burned", "L/h", 1),
     ChartSpec("ENGINE_LOAD", "Engine effort", "%", 0),
@@ -291,13 +294,21 @@ fun TripDetailScreen(vm: DashViewModel, id: String) {
     val s = d.summary
     val h = d.highlights
     val t = d.series["t"].orEmpty().map { it ?: 0.0 }
+    val series = remember(d) { d.series + ("KMPL" to instantKmpl(d.series)) }
+    val ctx = LocalContext.current
     fun rel(at: Double?) = at?.let { "at ${Fmt.elapsed(it - d.started)} into the trip · ${Fmt.clock(it)}" }
 
     LazyColumn(contentPadding = PaddingValues(16.dp)) {
         item {
             Text("${Fmt.date(d.started)}, ${Fmt.time(d.started)}", style = MaterialTheme.typography.headlineSmall)
-            Text("${Fmt.dur(d.ended - d.started)} · ${Fmt.time(d.started)} to ${Fmt.time(d.ended)}",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${Fmt.dur(d.ended - d.started)} · ${Fmt.time(d.started)} to ${Fmt.time(d.ended)}",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f))
+                TextButton(onClick = { vm.act("Export") { shareCsv(ctx, d.id, Api.tripCsv(d.id)) } }) {
+                    Icon(Icons.Filled.Share, null); Spacer(Modifier.width(6.dp)); Text("CSV")
+                }
+            }
             Spacer(Modifier.height(12.dp))
             val (fv, fu) = Fmt.fuel(s.fuelL)
             TwoColumns(
@@ -313,6 +324,10 @@ fun TripDetailScreen(vm: DashViewModel, id: String) {
                 )
             ) { x -> StatTile(x.first, x.second, x.third, modifier = Modifier.weight(1f)) }
         }
+        if (hasRoute(d.series)) item {
+            SectionTitle("Route")
+            RouteMap(d.series, hover)
+        }
         if (t.size > 1) item {
             SectionTitle("The drive, second by second")
             PanelCard {
@@ -321,7 +336,7 @@ fun TripDetailScreen(vm: DashViewModel, id: String) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 CHARTS.forEach { c ->
-                    val v = d.series[c.key] ?: return@forEach
+                    val v = series[c.key] ?: return@forEach
                     if (v.none { it != null }) return@forEach
                     Spacer(Modifier.height(12.dp))
                     Row {
@@ -409,4 +424,17 @@ private fun LineChart(t: List<Double>, v: List<Double?>, hover: Int?, onHover: (
             v.getOrNull(hover)?.let { drawCircle(ink, 4.dp.toPx(), Offset(x, Y(it))) }
         }
     }
+}
+
+/** Writes the trip's second-by-second CSV (with GPS) to the cache and opens the share sheet. */
+private fun shareCsv(ctx: android.content.Context, id: String, csv: String) {
+    val dir = java.io.File(ctx.cacheDir, "exports").apply { mkdirs() }
+    val f = java.io.File(dir, "obd-trip-$id.csv").apply { writeText(csv) }
+    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+        .setType("text/csv")
+        .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        .putExtra(android.content.Intent.EXTRA_SUBJECT, "OBD Dash trip $id")
+        .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    ctx.startActivity(android.content.Intent.createChooser(send, "Export trip").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
 }
