@@ -137,7 +137,11 @@ fun CarScreen(vm: DashViewModel, d: Dash) {
                             open(Explain(nm?.name ?: mod.name, nm?.what, null,
                                 mod.ident.joinToString("\n") { "${it.label}: ${it.value}" }))
                         }),
-                        trailing = { if (mod.dtcs.isNotEmpty()) Pill("${mod.dtcs.size} fault${if (mod.dtcs.size > 1) "s" else ""}", strong = true) },
+                        trailing = {
+                            val a = mod.activeDtcs.size
+                            if (a > 0) Pill("$a fault${if (a > 1) "s" else ""}", strong = true)
+                            else if (mod.pastDtcs.isNotEmpty()) Pill("${mod.pastDtcs.size} past")
+                        },
                     )
                 }
                 Spacer(Modifier.height(8.dp))

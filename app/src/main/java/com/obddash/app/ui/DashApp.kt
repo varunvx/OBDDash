@@ -125,7 +125,7 @@ fun DashApp(
             },
             bottomBar = {
                 NavigationBar {
-                    val faults = dash?.let { d -> d.dtcs.total + d.modules.list.filter { it.present }.sumOf { it.dtcs.size } } ?: 0
+                    val faults = dash?.let { d -> d.dtcs.total + d.modules.list.filter { it.present }.sumOf { it.activeDtcs.size } } ?: 0
                     Tab.entries.forEach { t ->
                         NavigationBarItem(
                             selected = tab == t,

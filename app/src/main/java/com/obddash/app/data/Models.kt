@@ -97,14 +97,20 @@ data class Cylinder(val n: Int, val now: Double?, val avg: Double?, val pass: Bo
 
 data class Ident(val label: String, val value: String)
 
+/** A fault code from one of the car's computers. [active] = failing now, pending or confirmed; otherwise only history. */
+data class ModuleDtc(val code: String, val desc: String?, val active: Boolean, val flags: List<String>)
+
 data class CarModule(
     val address: String,
     val name: String,
     val present: Boolean,
     val ident: List<Ident>,
-    val dtcs: List<String>,
+    val dtcs: List<ModuleDtc>,
     val dtcMethod: String?,
-)
+) {
+    val activeDtcs get() = dtcs.filter { it.active }
+    val pastDtcs get() = dtcs.filter { !it.active }
+}
 
 data class Modules(val running: Boolean, val progress: String?, val list: List<CarModule>)
 
@@ -339,14 +345,21 @@ object Parse {
         present = m.optBoolean("present"),
         ident = m.arr("ident").mapObj { Ident(it.optString("label"), it.optString("value")) },
         dtcs = m.arr("dtcs").let { a ->
+            val uds = m.optString("dtc_method").contains("UDS")
             (0 until a.length()).mapNotNull { i ->
                 when (val x = a.opt(i)) {
-                    is JSONObject -> x.optString("code")
-                    is JSONArray -> x.optString(0)
-                    is String -> x
+                    is JSONObject -> {
+                        // Older saved scans have no "active": work it out from the UDS status byte.
+                        val st = x.optString("status").toIntOrNull(16)
+                        val active = if (x.has("active")) x.optBoolean("active") else !(uds && st != null) || (st!! and 0x0D) != 0
+                        ModuleDtc(x.optString("code"), x.str("desc"), active,
+                            x.optJSONArray("flags")?.let { f -> (0 until f.length()).map { f.optString(it) } }.orEmpty())
+                    }
+                    is JSONArray -> ModuleDtc(x.optString(0), x.optString(1).ifBlank { null }, true, emptyList())
+                    is String -> ModuleDtc(x, null, true, emptyList())
                     else -> null
                 }
-            }
+            }.distinctBy { it.code to it.active }
         },
         dtcMethod = m.str("dtc_method"),
     )

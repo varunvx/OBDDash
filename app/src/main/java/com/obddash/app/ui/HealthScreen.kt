@@ -42,7 +42,8 @@ fun HealthScreen(vm: DashViewModel, d: Dash) {
     val st = d.status
     val dt = d.dtcs
     val mods = d.modules.list.filter { it.present }
-    val modCodes = mods.sumOf { it.dtcs.size }
+    val modCodes = mods.sumOf { it.activeDtcs.size }
+    val past = mods.flatMap { m -> m.pastDtcs.map { m to it } }
     val mil = st?.mil
     val bad = mil == true || dt.total > 0 || modCodes > 0
     val colors = LocalStatus.current
@@ -115,6 +116,34 @@ fun HealthScreen(vm: DashViewModel, d: Dash) {
             }
         }
 
+        val activeMods = mods.filter { it.activeDtcs.isNotEmpty() }
+        if (activeMods.isNotEmpty()) item {
+            SectionTitle("Faults in the car's computers")
+            PanelCard {
+                activeMods.forEach { m ->
+                    m.activeDtcs.forEach { c ->
+                        ListRow(c.code + (c.desc?.let { " · $it" } ?: ""), sub = "${g.module(m.address)?.name ?: m.name} · ${c.flags.joinToString(", ")}",
+                            trailing = { Pill("Active", strong = true) })
+                    }
+                }
+            }
+        }
+
+        if (past.isNotEmpty()) item {
+            SectionTitle("Past codes (not active)")
+            PanelCard {
+                Text("These failed at some point in the car's life (or their test hasn't run since), but aren't failing now, " +
+                    "aren't pending and didn't turn on the check-engine light. Nothing to fix unless they come back as active.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                past.forEachIndexed { i, (m, c) ->
+                    if (i > 0) Divider()
+                    ListRow(c.code + (c.desc?.let { " · $it" } ?: ""),
+                        sub = "${g.module(m.address)?.name ?: m.name} · " + (c.flags.ifEmpty { listOf("history") }.joinToString(", ")),
+                        trailing = { Pill("Past") })
+                }
+            }
+        }
+
         item {
             SectionTitle("Self-tests", topic("readiness"))
             PanelCard {
@@ -179,7 +208,7 @@ fun HealthScreen(vm: DashViewModel, d: Dash) {
                     val readable = m.dtcMethod != null && !m.dtcMethod.contains("not")
                     ListRow(nm?.name ?: m.name, sub = nm?.what, trailing = {
                         when {
-                            m.dtcs.isNotEmpty() -> Pill("${m.dtcs.size} fault${if (m.dtcs.size > 1) "s" else ""}: ${m.dtcs.joinToString(", ")}", strong = true)
+                            m.activeDtcs.isNotEmpty() -> Pill("${m.activeDtcs.size} fault${if (m.activeDtcs.size > 1) "s" else ""}: ${m.activeDtcs.joinToString(", ") { it.code }}", strong = true)
                             readable -> Pill("No faults", color = colors.good)
                             else -> Pill("Needs dealer tool")
                         }

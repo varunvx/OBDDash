@@ -156,8 +156,12 @@ def decode_uds_dtcs(d):
     for i in range(0, len(body) - 3, 4):
         h, m, ftb, st = body[i:i + 4]
         code = "PCBU"[h >> 6] + str((h >> 4) & 3) + f"{h & 0xF:X}{m:02X}"
-        flags = [n for bit, n in [(0, "failing now"), (2, "pending"), (3, "confirmed"), (7, "warning lamp")] if st & (1 << bit)]
-        out.append({"code": f"{code}-{ftb:02X}", "status": f"{st:02X}", "flags": flags})
+        flags = [n for bit, n in [(0, "failing now"), (2, "pending"), (3, "confirmed"), (5, "failed before"),
+                                  (6, "not tested since codes were cleared"), (7, "warning lamp")] if st & (1 << bit)]
+        item = {"code": f"{code}-{ftb:02X}", "status": f"{st:02X}", "flags": flags,
+                "active": bool(st & 0x0D)}             # failing now, pending or confirmed; 0x20/0x40 alone are history
+        if item not in out:                             # some ECUs repeat the same record
+            out.append(item)
     return out
 
 

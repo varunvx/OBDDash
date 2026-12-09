@@ -1057,7 +1057,7 @@ class CarReader(threading.Thread):
                 self.s.modules["progress"] = {"i": i, "n": n, "address": hdr, "name": name}
                 self.s.bump()
         try:
-            mods = sc.scan_all(prog)
+            mods = annotate_module_dtcs(sc.scan_all(prog))
         finally:
             with self.s.lock:
                 self.s.modules["running"] = False
@@ -1085,7 +1085,7 @@ class CarReader(threading.Thread):
     def load_modules(self):
         try:
             with open(self.modules_file()) as f:
-                mods = json.load(f)
+                mods = annotate_module_dtcs(json.load(f))
         except Exception:
             return False
         self.mfr_targets = [(m["address"], r["request"]) for m in mods if m["present"] for r in m["reads"]][:24]
@@ -1420,6 +1420,31 @@ WMI = {"MAL": "Hyundai (India)", "MA3": "Maruti Suzuki", "MAT": "Tata Motors", "
 YEARS = "ABCDEFGHJKLMNPRSTVWXY123456789"
 
 
+def annotate_module_dtcs(mods):
+    """Module fault codes from UDS 19 02: drop repeated records, add the standard description and whether the
+    code is active (failing now / pending / confirmed). Status 0x20 or 0x40 alone is only history."""
+    import obd
+    for m in mods:
+        seen, out = set(), []
+        for x in m.get("dtcs") or []:
+            if not isinstance(x, dict):
+                x = {"code": x[0] if isinstance(x, (list, tuple)) else str(x)}
+            key = (x.get("code"), x.get("status"))
+            if key in seen:
+                continue
+            seen.add(key)
+            st = int(x["status"], 16) if x.get("status") and "UDS" in (m.get("dtc_method") or "") else None
+            x["active"] = True if st is None else bool(st & 0x0D)
+            if st is not None:
+                x["flags"] = [n for bit, n in [(0, "failing now"), (2, "pending"), (3, "confirmed"), (5, "failed before"),
+                                               (6, "test not run since codes were cleared"), (7, "warning lamp")] if st & (1 << bit)]
+            base = (x.get("code") or "")[:5]
+            x["desc"] = obd.codes.DTC.get(base) or ("Hyundai-specific code" if base[1:2] in ("1", "3") else None)
+            out.append(x)
+        m["dtcs"] = out
+    return mods
+
+
 def car_profile():
     return cars.active()
 
@@ -1517,7 +1542,7 @@ class ReplayReader(CarReader):
         with self.s.lock:
             self.s.reset_for_car()
         h = json.load(open(os.path.join(d, "health.json")))
-        mods = json.load(open(os.path.join(d, "modules.json")))
+        mods = annotate_module_dtcs(json.load(open(os.path.join(d, "modules.json"), encoding="utf-8")))
         with self.s.lock:
             v = h.get("vehicle", {})
             v["profile"] = car_profile()
