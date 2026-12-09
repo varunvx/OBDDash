@@ -109,6 +109,7 @@ public class MainActivity extends Activity {
         sv.setBackgroundColor(Color.parseColor("#0F172A"));
         sv.addView(col);
         setContentView(sv);
+        fitSystemBars(sv);
         ensurePermissions();
     }
 
@@ -239,7 +240,9 @@ public class MainActivity extends Activity {
         overlay.setBackgroundColor(Color.parseColor("#0F172A"));
         overlay.setPadding(dp(24), 0, dp(24), 0);
         frame.addView(overlay, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        frame.setBackgroundColor(Color.parseColor("#0F172A"));
         setContentView(frame);
+        fitSystemBars(frame);
         web.loadUrl(URL);
         tickOverlay();
     }
@@ -260,6 +263,24 @@ public class MainActivity extends Activity {
     }
 
     // ------------------------------------------------------------------ helpers
+    /** targetSdk 35+ is always edge-to-edge: keep content out from under the status and navigation bars. */
+    private void fitSystemBars(View root) {
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int l, t, r, btm;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
+                l = i.left; t = i.top; r = i.right; btm = i.bottom;
+            } else {
+                l = insets.getSystemWindowInsetLeft(); t = insets.getSystemWindowInsetTop();
+                r = insets.getSystemWindowInsetRight(); btm = insets.getSystemWindowInsetBottom();
+            }
+            v.setPadding(l, t, r, btm);
+            return insets;
+        });
+        root.requestApplyInsets();
+    }
+
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     private View spacer(int h) {
