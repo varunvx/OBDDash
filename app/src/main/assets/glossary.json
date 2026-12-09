@@ -1,0 +1,409 @@
+{
+ "F": {
+  "RPM": {
+   "label": "Engine speed",
+   "group": "Engine",
+   "info": "How many times per minute the engine's crankshaft turns.",
+   "normal": "About 650–800 rpm at idle once warm. Most petrol engines rev to about 6,000–6,500."
+  },
+  "ENGINE_LOAD": {
+   "label": "Engine effort",
+   "group": "Engine",
+   "info": "How hard the engine is working compared with the most it could do at this speed.",
+   "normal": "15–30% at idle, close to 100% with your foot flat on the pedal."
+  },
+  "TIMING_ADVANCE": {
+   "label": "Spark timing",
+   "group": "Engine",
+   "info": "How early the spark plugs fire, in degrees before the piston reaches the top. The engine computer changes this many times a second for power and economy.",
+   "normal": "Around −5° to 15° at idle, higher when cruising."
+  },
+  "INTAKE_PRESSURE": {
+   "label": "Intake air pressure",
+   "group": "Engine",
+   "info": "Air pressure inside the engine's intake. At idle the throttle is nearly closed, so the engine 'sucks' and the pressure is low.",
+   "normal": "About 30–40 kPa at idle, close to outside air pressure (about 100 kPa) at full throttle."
+  },
+  "RUN_TIME": {
+   "label": "Running for",
+   "group": "Engine",
+   "info": "How long the engine has been running since it was started."
+  },
+  "SPEED": {
+   "label": "Road speed",
+   "group": "Driving",
+   "info": "Speed measured by the car itself. Your speedometer usually reads a few km/h higher on purpose."
+  },
+  "ACCELERATOR_POS_D": {
+   "label": "Accelerator pedal",
+   "group": "Driving",
+   "info": "How far the accelerator pedal is pressed. There's no cable: the pedal is a sensor, and the engine computer decides how far to open the throttle.",
+   "normal": "About 14% with your foot off. The sensor never reads zero."
+  },
+  "THROTTLE_POS": {
+   "label": "Throttle opening",
+   "group": "Driving",
+   "info": "How far the valve that lets air into the engine is open.",
+   "normal": "Around 12–15% at rest. It never fully closes."
+  },
+  "SHORT_FUEL_TRIM_1": {
+   "label": "Instant fuel correction",
+   "group": "Fuel & air",
+   "info": "Tiny second-by-second fuel adjustments the engine computer makes based on the oxygen sensor, to keep the air-fuel mix perfect.",
+   "normal": "Bounces around 0%. Staying within ±10% is healthy."
+  },
+  "LONG_FUEL_TRIM_1": {
+   "label": "Learned fuel correction",
+   "group": "Fuel & air",
+   "info": "A long-term fuel adjustment the engine has learned over many drives.",
+   "normal": "Within ±10% is healthy. A high positive number can point to an air leak or a weak fuel pump."
+  },
+  "COMMANDED_EQUIV_RATIO": {
+   "label": "Target air-fuel mix",
+   "group": "Fuel & air",
+   "info": "The mix of air and petrol the engine computer is aiming for, as 'lambda'. 1.00 is the chemically perfect mix: 14.7 kg of air for every 1 kg of petrol.",
+   "normal": "1.00 most of the time, a bit below 1 (richer) at full throttle."
+  },
+  "BAROMETRIC_PRESSURE": {
+   "label": "Outside air pressure",
+   "group": "Fuel & air",
+   "info": "Atmospheric pressure, measured by the car so it can adjust fuel at different altitudes.",
+   "normal": "About 101 kPa at sea level; lower in the hills."
+  },
+  "EVAPORATIVE_PURGE": {
+   "label": "Fuel vapour recycling",
+   "group": "Fuel & air",
+   "info": "Petrol vapour from the tank is caught in a charcoal canister and later burned in the engine instead of escaping into the air. This shows how open that purge valve is."
+  },
+  "O2_B1S1": {
+   "label": "Front oxygen sensor",
+   "group": "Exhaust",
+   "info": "Measures leftover oxygen in the exhaust before the catalytic converter. The engine computer uses it to fine-tune fuel.",
+   "normal": "Flicks quickly between about 0.1 V (lean) and 0.9 V (rich). The flicking is good."
+  },
+  "O2_B1S2": {
+   "label": "Rear oxygen sensor",
+   "group": "Exhaust",
+   "info": "Sits after the catalytic converter and checks that it's cleaning the exhaust.",
+   "normal": "A steady reading around 0.6–0.8 V means the converter is doing its job."
+  },
+  "CATALYST_TEMP_B1S1": {
+   "label": "Catalytic converter",
+   "group": "Exhaust",
+   "info": "Estimated temperature inside the catalytic converter, which turns harmful exhaust gases into harmless ones. It has to be hot to work.",
+   "normal": "About 400–800 °C while running."
+  },
+  "LONG_O2_TRIM_B1": {
+   "label": "Rear sensor correction",
+   "group": "Exhaust",
+   "info": "A small long-term correction based on the rear oxygen sensor."
+  },
+  "COOLANT_TEMP": {
+   "label": "Engine temperature",
+   "group": "Temperatures",
+   "info": "Temperature of the coolant flowing through the engine.",
+   "normal": "About 85–100 °C once warmed up."
+  },
+  "INTAKE_TEMP": {
+   "label": "Intake air temperature",
+   "group": "Temperatures",
+   "info": "Temperature of the air going into the engine. Engine-bay heat warms it at idle.",
+   "normal": "Hotter air is thinner, so the engine makes slightly less power."
+  },
+  "AMBIANT_AIR_TEMP": {
+   "label": "Outside temperature",
+   "group": "Temperatures",
+   "info": "Air temperature outside the car, as measured by the car."
+  },
+  "ELM_VOLTAGE": {
+   "label": "Battery voltage",
+   "group": "Electrical",
+   "info": "Voltage measured at the diagnostic port, which connects straight to the battery.",
+   "normal": "12.4–12.7 V with the engine off. 13.8–14.6 V running means the alternator is charging properly."
+  },
+  "CONTROL_MODULE_VOLTAGE": {
+   "label": "Engine computer power",
+   "group": "Electrical",
+   "info": "The voltage the engine computer itself is receiving.",
+   "normal": "Should closely match the battery voltage."
+  },
+  "DISTANCE_SINCE_DTC_CLEAR": {
+   "label": "Since fault memory was reset",
+   "group": "History",
+   "info": "Distance driven since the engine's fault memory was last cleared, by a mechanic's scan tool or by disconnecting the battery."
+  },
+  "WARMUPS_SINCE_DTC_CLEAR": {
+   "label": "Warm-ups since reset",
+   "group": "History",
+   "info": "How many times the engine has started cold and fully warmed up since the fault memory was last cleared."
+  },
+  "DISTANCE_W_MIL": {
+   "label": "Driven with warning light on",
+   "group": "History",
+   "info": "Distance driven while the check-engine light was on.",
+   "normal": "Should be 0."
+  },
+  "MAF": {
+   "label": "Air flowing into the engine",
+   "group": "Fuel & air",
+   "info": "Measured by the airflow sensor (MAF) in the intake. Petrol burns at a fixed ratio to air, so this is the most accurate way to know fuel use.",
+   "normal": "About 2–4 g/s at idle, 30+ g/s under hard acceleration."
+  },
+  "O2_S1_LAMBDA": {
+   "label": "Measured air-fuel mix",
+   "group": "Exhaust",
+   "info": "What the engine is actually burning, measured by the wideband sensor in the exhaust, as lambda. 1.00 is the perfect 14.7 : 1 mix; below 1 is rich (extra fuel), above 1 is lean. Ordinary scan apps only show the target, not this measurement.",
+   "normal": "Hovers around 1.00 when cruising, drops to ~0.85 under full throttle, jumps high when you lift off (fuel cut)."
+  },
+  "O2_S1_WR_CURRENT": {
+   "label": "Front air-fuel sensor",
+   "group": "Exhaust",
+   "info": "A wideband sensor that measures the exact air-fuel mix (not just rich or lean). Current near 0 mA means a perfect mix; negative is rich, positive is lean."
+  },
+  "COMMANDED_EGR": {
+   "label": "Exhaust gas recirculation",
+   "more": true,
+   "info": "How much exhaust the engine is told to feed back into the intake to cut emissions. Many petrol engines don't use it."
+  },
+  "ABSOLUTE_LOAD": {
+   "label": "Absolute engine load",
+   "more": true,
+   "info": "Another way of measuring engine effort, based on how much air enters each cylinder."
+  },
+  "RELATIVE_THROTTLE_POS": {
+   "label": "Throttle opening (relative)",
+   "more": true,
+   "info": "Throttle opening measured from its learned closed position."
+  },
+  "THROTTLE_POS_B": {
+   "label": "Throttle sensor 2",
+   "more": true,
+   "info": "The throttle has two sensors for safety. This is the second one; it should track the first."
+  },
+  "ACCELERATOR_POS_E": {
+   "label": "Accelerator pedal sensor 2",
+   "more": true,
+   "info": "The pedal also has two sensors for safety. This one should match the first."
+  },
+  "THROTTLE_ACTUATOR": {
+   "label": "Throttle motor command",
+   "more": true,
+   "info": "How far the engine computer is telling the electric throttle motor to open."
+  },
+  "FUEL_LEVEL": {
+   "label": "Fuel level (not reported)",
+   "more": true,
+   "info": "This car doesn't share its fuel gauge over standard OBD, so this reads 0."
+  }
+ },
+ "DERIVED": {
+  "AFR_MEASURED": {
+   "label": "Measured air-fuel ratio",
+   "info": "Kilograms of air per kilogram of petrol actually being burned right now, from the wideband sensor. 14.7 is perfect."
+  },
+  "AFR_COMMANDED": {
+   "label": "Air-fuel ratio",
+   "info": "Kilograms of air for every kilogram of petrol the engine is aiming for. 14.7 is perfect."
+  },
+  "MANIFOLD_VACUUM": {
+   "label": "Engine vacuum",
+   "info": "How hard the engine is 'sucking' on the intake: outside pressure minus intake pressure. High at idle, near zero at full throttle."
+  },
+  "TOTAL_FUEL_TRIM_1": {
+   "label": "Total fuel correction",
+   "info": "Instant plus learned fuel correction together. Within ±10% means the fuel system is healthy."
+  },
+  "FUEL_FLOW_EST": {
+   "label": "Fuel flow (estimate)",
+   "info": "Estimated petrol use per hour."
+  },
+  "ECONOMY_EST": {
+   "label": "Fuel economy (estimate)",
+   "info": "Estimated kilometres per litre right now."
+  },
+  "RPM_PER_KMH": {
+   "label": "Gear indicator",
+   "info": "Engine speed divided by road speed. Each gear gives its own steady number, so you can tell which gear you're in."
+  }
+ },
+ "INFO": {
+  "codes": {
+   "t": "Fault codes",
+   "d": "When the engine computer spots a problem, it stores a code like P0301 (cylinder 1 misfire) and may turn on the check-engine light. 'Confirmed' codes are real faults; 'developing' ones were seen once and are being watched; 'permanent' ones can only clear themselves after a repair is proven."
+  },
+  "readiness": {
+   "t": "Self-tests",
+   "d": "While you drive, the engine computer quietly tests its own emission systems: catalytic converter, oxygen sensors, misfire detection and more. 'Passed' means the test ran and everything was fine. 'Waiting for a drive' just means it hasn't had the right driving conditions yet in this trip; that's normal."
+  },
+  "mode06": {
+   "t": "Engine's own test results",
+   "d": "The actual numbers the engine computer measured during its self-tests, next to the limits it allows. The bar shows where the result sits inside the allowed range."
+  },
+  "moduleFaults": {
+   "t": "Other systems",
+   "d": "Apart from the engine, cars have separate computers for the ABS brakes, airbags, steering and so on. Each keeps its own fault list."
+  },
+  "freeze": {
+   "t": "Freeze frame",
+   "d": "When a fault is stored, the engine computer saves a snapshot of the conditions at that moment: speed, temperature, load and more."
+  },
+  "modules": {
+   "t": "Computers in the car",
+   "d": "A modern car is a network of small computers. This dashboard called each common diagnostic address for this make and listed the ones that answered. It only asks them to identify themselves and report faults; it never changes anything."
+  },
+  "discoveries": {
+   "t": "Discoveries",
+   "d": "Each line is a number hidden in the maker's private data that moves in perfect step with a known reading. That match tells us what it is and how to convert it."
+  },
+  "bytemap": {
+   "t": "The hidden blocks",
+   "d": "Each square is one number (one byte, 0–255) in a hidden data block from the engine computer. Darker squares change more while the engine runs; faint ones never change. Squares with an outline have been cracked."
+  },
+  "cylinders": {
+   "t": "Cylinder health",
+   "d": "Your engine has 4 cylinders. When one fails to burn its fuel properly (a 'misfire'), the crankshaft stumbles for a split second, and the engine computer notices and counts it, cylinder by cylinder. Most scan apps never show these counts. Zero is perfect; a few now and then is fine; a steadily climbing number on one cylinder points to a spark plug, coil or injector on that cylinder."
+  },
+  "fillcal": {
+   "t": "Fill-up calibration",
+   "d": "The dashboard estimates fuel from the air the engine breathes, but every engine breathes a little differently. Fill the tank to full, drive normally, then fill to full again and type in the litres the pump shows. The dashboard compares that with its own estimate and corrects itself. Each fill-up after that makes it more accurate."
+  },
+  "switchfinder": {
+   "t": "Switch finder",
+   "d": "The engine computer keeps on/off flags for switches like the brake pedal, clutch and A/C inside its private data. Each square here is one of those bits: filled means 1, empty means 0, and an outline means it just flipped. Do one action at a time and the dashboard tells you which bit belongs to which switch."
+  },
+  "timesplit": {
+   "t": "Where the time went",
+   "d": "How this trip's engine-on time splits between moving and standing still with the engine idling."
+  },
+  "mileage": {
+   "t": "Mileage",
+   "d": "Kilometres per litre, estimated from how much air the engine breathes (intake pressure × engine speed ÷ air temperature). Petrol engines burn a fixed ratio of air to fuel, so air in tells you fuel used."
+  },
+  "check": {
+   "t": "Check-engine light",
+   "d": "The orange engine-shaped light on your dashboard. It turns on when the engine computer has stored a fault that affects emissions."
+  },
+  "stored": {
+   "t": "Confirmed faults",
+   "d": "Problems the engine computer has seen more than once and stored."
+  },
+  "pending": {
+   "t": "Developing faults",
+   "d": "Problems seen once in this or the last drive. If they happen again, they become confirmed."
+  },
+  "permanent": {
+   "t": "Permanent faults",
+   "d": "Faults that can't be erased with a scan tool. They clear themselves only after the car proves the repair worked."
+  }
+ },
+ "READY": {
+  "Misfire": "Misfire detection",
+  "Fuel System": "Fuel system",
+  "Component": "Sensors & components",
+  "Catalyst": "Catalytic converter",
+  "Oxygen Sensor": "Oxygen sensors",
+  "Oxygen Sensor Heater": "Oxygen sensor heaters",
+  "Egr Vvt System": "Variable valve timing",
+  "Evaporative System": "Fuel vapour system",
+  "Heated Catalyst": "Heated catalyst",
+  "Secondary Air System": "Secondary air"
+ },
+ "MON": {
+  "O2_B1S1": "Front oxygen sensor",
+  "O2_B1S2": "Rear oxygen sensor",
+  "CATALYST_B1": "Catalytic converter",
+  "VVT_B1": "Variable valve timing",
+  "O2_HEATER_B1S1": "Front oxygen sensor heater",
+  "O2_HEATER_B1S2": "Rear oxygen sensor heater",
+  "EVAP_0_040": "Fuel vapour leak test",
+  "MISFIRE_CYLINDER_1": "Cylinder 1 misfires",
+  "MISFIRE_CYLINDER_2": "Cylinder 2 misfires",
+  "MISFIRE_CYLINDER_3": "Cylinder 3 misfires",
+  "MISFIRE_CYLINDER_4": "Cylinder 4 misfires",
+  "MISFIRE_GENERAL": "Misfires overall"
+ },
+ "MODNAME": {
+  "770": [
+   "Gateway & power module",
+   "Connects the car's networks",
+   "net"
+  ],
+  "7E0": [
+   "Engine computer",
+   "Fuel, spark and everything the engine does",
+   "engine"
+  ],
+  "7E1": [
+   "Gearbox computer",
+   "Automatic transmission",
+   "gear"
+  ],
+  "7D1": [
+   "ABS & stability control",
+   "Anti-lock brakes and skid control",
+   "brake"
+  ],
+  "7D2": [
+   "Airbags",
+   "Airbag and seatbelt tensioners",
+   "airbag"
+  ],
+  "7D4": [
+   "Power steering",
+   "Electric steering assist",
+   "wheel"
+  ],
+  "7C6": [
+   "Instrument cluster",
+   "Speedometer, gauges and warning lights",
+   "gauge"
+  ],
+  "7A0": [
+   "Body computer",
+   "Locks, lights, wipers",
+   "car"
+  ],
+  "7B3": [
+   "Climate control",
+   "Air conditioning and heater",
+   "fan"
+  ],
+  "7A5": [
+   "Smart key",
+   "Keyless entry and start",
+   "key"
+  ],
+  "7C7": [
+   "Infotainment",
+   "Head unit and screen",
+   "screen"
+  ]
+ },
+ "REF": {
+  "RPM": "engine speed",
+  "SPEED": "road speed",
+  "COOLANT_TEMP": "engine temperature",
+  "INTAKE_TEMP": "intake air temperature",
+  "INTAKE_PRESSURE": "intake air pressure",
+  "THROTTLE_POS": "throttle opening",
+  "ENGINE_LOAD": "engine effort",
+  "ABSOLUTE_LOAD": "absolute engine load",
+  "TIMING_ADVANCE": "spark timing",
+  "O2_B1S1": "front oxygen sensor",
+  "O2_B1S2": "rear oxygen sensor",
+  "CONTROL_MODULE_VOLTAGE": "engine computer voltage",
+  "ELM_VOLTAGE": "battery voltage",
+  "SHORT_FUEL_TRIM_1": "instant fuel correction",
+  "LONG_FUEL_TRIM_1": "learned fuel correction",
+  "CATALYST_TEMP_B1S1": "catalytic converter temperature",
+  "AMBIANT_AIR_TEMP": "outside temperature",
+  "ACCELERATOR_POS_D": "accelerator pedal",
+  "THROTTLE_ACTUATOR": "throttle motor",
+  "RELATIVE_THROTTLE_POS": "throttle opening",
+  "COMMANDED_EQUIV_RATIO": "target air-fuel mix",
+  "RUN_TIME": "engine running time",
+  "EVAPORATIVE_PURGE": "fuel vapour recycling",
+  "BAROMETRIC_PRESSURE": "outside air pressure",
+  "FUEL_LEVEL": "fuel level"
+ }
+}
