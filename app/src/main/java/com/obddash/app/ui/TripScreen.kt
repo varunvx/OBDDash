@@ -37,6 +37,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -81,29 +85,42 @@ fun TripScreen(vm: DashViewModel, d: Dash, onOpenTrip: (String) -> Unit) {
         } else {
             item {
                 val cur = t.currency
-                val since = when {
-                    t.ended != null && t.started != null -> "Trip summary · ${Fmt.dur(t.ended - t.started)} long · ended ${Fmt.ago(t.ended, d.now)}"
-                    t.active && t.started != null -> "Trip running for ${Fmt.dur(d.now - t.started)} · hidden-data decoding is on"
-                    else -> "Counting since the dashboard started ${Fmt.ago(t.started, d.now)}. Press Start trip for a fresh trip"
-                } + (t.method?.let { " · fuel from $it" } ?: "")
-                Text(since, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FuelPriceRow(vm, t.price, cur)
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (t.active) {
-                        Button(onClick = { vm.act("End trip") { Api.endTrip() } }, modifier = Modifier.weight(1f).height(52.dp)) {
-                            Icon(Icons.Filled.Stop, null); Spacer(Modifier.width(8.dp))
-                            Text("End trip · ${Fmt.dur(d.now - (t.started ?: d.now))}")
+                // Trips start by themselves when the engine runs and are saved when it stops (Python auto_trip),
+                // so the manual controls live in the ⋮ menu as overrides.
+                val (headline, sub) = when {
+                    t.active && t.started != null -> "Trip running · ${Fmt.dur(d.now - t.started)}" to
+                        "Started automatically with the engine. It's saved by itself when you switch off."
+                    t.ended != null && t.started != null -> "Last trip · ${Fmt.dur(t.ended - t.started)}, ended ${Fmt.ago(t.ended, d.now)}" to
+                        "The next trip starts by itself when you start the engine."
+                    else -> "Waiting for the engine to start" to
+                        "A trip starts by itself when the engine runs. Figures below count since the app connected."
+                }
+                var menu by remember { mutableStateOf(false) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (t.active) { StatusDot(LocalStatus.current.good); Spacer(Modifier.width(8.dp)) }
+                            Text(headline, style = MaterialTheme.typography.titleMedium)
                         }
-                    } else {
-                        Button(onClick = { vm.act("Start trip") { Api.startTrip() } }, modifier = Modifier.weight(1f).height(52.dp)) {
-                            Icon(Icons.Filled.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text("Start trip")
-                        }
+                        Text(sub + (t.method?.let { " Fuel from $it." } ?: ""), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.height(52.dp)) {
-                        Icon(Icons.Filled.RestartAlt, null)
+                    Box {
+                        IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Trip options") }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            if (t.active) {
+                                DropdownMenuItem(text = { Text("End trip now") }, leadingIcon = { Icon(Icons.Filled.Stop, null) },
+                                    onClick = { menu = false; vm.act("End trip") { Api.endTrip() } })
+                                DropdownMenuItem(text = { Text("Split: start a new trip here") }, leadingIcon = { Icon(Icons.Filled.RestartAlt, null) },
+                                    onClick = { menu = false; confirmReset = true })
+                            } else {
+                                DropdownMenuItem(text = { Text("Start a trip now") }, leadingIcon = { Icon(Icons.Filled.PlayArrow, null) },
+                                    onClick = { menu = false; vm.act("Start trip") { Api.startTrip() } })
+                            }
+                        }
                     }
                 }
+                FuelPriceRow(vm, t.price, cur)
                 Spacer(Modifier.height(12.dp))
             }
             item { TripHero(t, topic("mileage")) }
@@ -131,9 +148,9 @@ fun TripScreen(vm: DashViewModel, d: Dash, onOpenTrip: (String) -> Unit) {
 
     if (confirmReset) AlertDialog(
         onDismissRequest = { confirmReset = false },
-        title = { Text("Start a fresh trip?") },
-        text = { Text("The current counters go back to zero and hidden-data decoding turns on for the next hour.") },
-        confirmButton = { TextButton(onClick = { confirmReset = false; vm.act("Reset trip") { Api.resetTrip() } }) { Text("Reset") } },
+        title = { Text("Start a new trip here?") },
+        text = { Text("The trip so far is saved, and a new one starts from now.") },
+        confirmButton = { TextButton(onClick = { confirmReset = false; vm.act("New trip") { Api.endTrip(); Api.startTrip() } }) { Text("New trip") } },
         dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
     )
 }

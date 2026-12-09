@@ -113,8 +113,9 @@ class DriveScreen(ctx: CarContext) : Screen(ctx), DefaultLifecycleObserver {
             strip.addAction(Action.Builder().setTitle("Start").setBackgroundColor(CarColor.GREEN)
                 .setOnClickListener { startReading() }.build())
         } else {
-            strip.addAction(Action.Builder().setTitle(if (brief?.tripActive == true) "New trip" else "Start trip")
-                .setOnClickListener { post("/api/trip/start") }.build())
+            // Trips start and stop with the engine; this is only an override to split a trip.
+            strip.addAction(Action.Builder().setTitle("New trip")
+                .setOnClickListener { post("/api/trip/end", "/api/trip/start") }.build())
         }
         return NavigationTemplate.Builder()
             .setActionStrip(strip.build())
@@ -141,8 +142,9 @@ class DriveScreen(ctx: CarContext) : Screen(ctx), DefaultLifecycleObserver {
         }
     }
 
-    private fun post(path: String) = lifecycleScope.launch(Dispatchers.IO) {
-        runCatching {
+    /** POSTs the paths one after the other. */
+    private fun post(vararg paths: String) = lifecycleScope.launch(Dispatchers.IO) {
+        for (path in paths) runCatching {
             val c = URL("http://127.0.0.1:${EngineService.HTTP_PORT}$path").openConnection() as HttpURLConnection
             c.requestMethod = "POST"; c.connectTimeout = 1000; c.responseCode; c.disconnect()
         }

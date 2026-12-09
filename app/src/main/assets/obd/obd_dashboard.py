@@ -562,6 +562,8 @@ class CarReader(threading.Thread):
         """Car is off: stay quiet (no requests to the car, so its computers can sleep) and watch the
         battery voltage. When it rises above WAKE_VOLTS the engine has started: reconnect."""
         self.auto_armed = True
+        with self.s.lock:
+            self.auto_end_trip("car switched off")
         while True:
             if self.switch_pending or self.wake_now:
                 self.wake_now = False
@@ -584,7 +586,8 @@ class CarReader(threading.Thread):
                 time.sleep(0.5)
 
     def auto_trip(self, rpm):
-        """Start a trip when the engine starts, end it when the engine stops."""
+        """Start a trip when the engine starts, end (and save) it when the engine has stopped for 30 s.
+        Caller holds self.s.lock."""
         trip = self.s.trip
         now = time.time()
         if rpm is None:
@@ -598,20 +601,22 @@ class CarReader(threading.Thread):
         self.rpm_low_since = None
         if self.auto_armed and not trip.active:
             self.auto_armed = False
-            with self.s.lock:
-                trip.reset(active=True)
-                self.s.bump()
+            trip.reset(active=True)
+            self.s.bump()
             self.focus_until = now + 60 * 60
             print("trip started automatically", flush=True)
 
     def auto_end_trip(self, why):
+        """Caller holds self.s.lock."""
         trip = self.s.trip
         if trip.active:
-            with self.s.lock:
-                trip.end()
-                self.s.bump()
+            trip.end()
+            self.s.bump()
             self.focus_until = 0
             print(f"trip ended automatically ({why})", flush=True)
+
+    def live_rpm(self):
+        return (self.s.live.get("RPM") or {}).get("value")
 
     def init_car(self):
         """(Re)load everything that belongs to the active car profile."""
@@ -1066,6 +1071,7 @@ class CarReader(threading.Thread):
                     self.s.conn["pids_per_sec"] = round(rate_n / (now - rate_t), 1)
                     rate_t, rate_n = now, 0
                 self.s.conn["status"] = "connected"
+                self.auto_trip(self.live_rpm())
                 self.s.trip.update(self.s.live)
                 self.s.bump()
             if now - last_rv > 3:
@@ -1251,6 +1257,7 @@ class CarReader(threading.Thread):
                             self.s.set_live(name, cmd.desc, v, u, 1, cmd.pid)
                             self.csv.writerow([f"{now:.3f}", name, f"{v:.4g}", u])
                     refs = {k: rec.get("value") for k, rec in self.s.live.items()}
+                    self.auto_trip(self.live_rpm())
                     self.s.trip.update(self.s.live)
                 for name in self.QUICK:            # average of the readings either side of the block
                     a, b = num(before.get(name, (None, None))[1])[0], num(after.get(name, (None, None))[1])[0]
@@ -1686,6 +1693,7 @@ class ReplayReader(CarReader):
                         self.s.conn["voltage"] = val
                     n += 1
                     if time.time() - last_bump > 0.25:
+                        self.auto_trip(self.live_rpm())
                         self.s.trip.update(self.s.live)
                         el = max(time.time() - wall0, 1)
                         self.s.conn.update(status="connected", pids_per_sec=round(n / el, 1),
