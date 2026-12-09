@@ -33,18 +33,39 @@ import java.util.TimeZone;
  */
 public class EngineService extends Service {
     static final String TAG = "EngineService";
-    static final String ACTION_STOP = "com.obddash.app.STOP";
-    static final String EXTRA_MODE = "mode";          // "live" or "replay"
-    static final String EXTRA_ADDRESS = "address";
+    public static final String ACTION_STOP = "com.obddash.app.STOP";
+    public static final String EXTRA_MODE = "mode";          // "live" or "replay"
+    public static final String EXTRA_ADDRESS = "address";
+    public static final String EXTRA_AUTO = "auto";             // started by the car's Bluetooth, not a tap
+    public static final String ACTION_CAR_GONE = "com.obddash.app.CAR_GONE";
+    public static final String ACTION_CAR_BACK = "com.obddash.app.CAR_BACK";
+    /** After the car's Bluetooth disconnects, wait this long (short dropouts) before ending the trip and stopping. */
+    static final long CAR_GONE_GRACE_MS = 90_000;
     static final int HTTP_PORT = 8327;
     private static final String CHANNEL = "obd";
 
     /** Non-null once started; the process must restart to change mode (Python runs once per process). */
-    static volatile String runningMode = null;
+    public static volatile String runningMode = null;
     static volatile BtBridge bridge = null;
     static volatile String pythonError = null;
 
     private PowerManager.WakeLock wakeLock;
+    private com.obddash.app.auto.TripCompanion companion;
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable carGone = () -> new Thread(() -> {
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection)
+                    new java.net.URL("http://127.0.0.1:" + HTTP_PORT + "/api/trip/end").openConnection();
+            c.setRequestMethod("POST");
+            c.setConnectTimeout(2000);
+            c.getResponseCode();
+            c.disconnect();
+        } catch (Exception e) {
+            Log.w(TAG, "ending trip: " + e);
+        }
+        main.post(this::shutdown);
+    }).start();
+    private String title = "OBD Dash is reading your car", text = "Tap to open the dashboard";
 
     @Override
     public IBinder onBind(Intent intent) { return null; }
@@ -55,13 +76,47 @@ public class EngineService extends Service {
             shutdown();
             return START_NOT_STICKY;
         }
-        startInForeground();
-        if (runningMode != null || intent == null) return START_NOT_STICKY;
+        SharedPreferences prefs = getSharedPreferences("obd", MODE_PRIVATE);
+        if (!startInForeground()) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (intent != null && ACTION_CAR_GONE.equals(intent.getAction())) {
+            main.removeCallbacks(carGone);
+            main.postDelayed(carGone, CAR_GONE_GRACE_MS);
+            return START_STICKY;
+        }
+        if (intent != null && ACTION_CAR_BACK.equals(intent.getAction())) {
+            main.removeCallbacks(carGone);
+            return START_STICKY;
+        }
+        if (runningMode != null) return "live".equals(runningMode) ? START_STICKY : START_NOT_STICKY;
 
-        String mode = intent.getStringExtra(EXTRA_MODE);
-        if (mode == null) mode = "live";
+        String mode, address;
+        if (intent == null) {
+            // Android restarted us after killing the process (START_STICKY): carry on reading the same car.
+            if (!prefs.getBoolean("live_running", false) || prefs.getString("address", null) == null) {
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            mode = "live";
+            address = prefs.getString("address", null);
+            Log.i(TAG, "restarted by Android: resuming live reading");
+        } else {
+            mode = intent.getStringExtra(EXTRA_MODE);
+            if (mode == null) mode = "live";
+            address = intent.getStringExtra(EXTRA_ADDRESS);
+        }
         runningMode = mode;
-        final String address = intent.getStringExtra(EXTRA_ADDRESS);
+        prefs.edit().putBoolean("live_running", "live".equals(mode)).apply();
+        if ("live".equals(mode)) {
+            companion = new com.obddash.app.auto.TripCompanion(this, (t, x) -> {
+                main.post(() -> { title = t; text = x; startInForeground(); });
+                return kotlin.Unit.INSTANCE;
+            });
+            companion.start();
+        }
+        final String addr = address;
 
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "obddash:engine");
@@ -73,7 +128,7 @@ public class EngineService extends Service {
                 File root = installAssets();
                 keepCarChoice(root, m);
                 if ("live".equals(m)) {
-                    bridge = new BtBridge(address, new File(root, "logs/bridge_status.json"));
+                    bridge = new BtBridge(addr, new File(root, "logs/bridge_status.json"));
                     bridge.start();
                 }
                 runPython(root, "replay".equals(m) ? new String[]{"--replay"} : new String[]{});
@@ -82,7 +137,7 @@ public class EngineService extends Service {
                 pythonError = String.valueOf(t);
             }
         }, "python").start();
-        return START_NOT_STICKY;
+        return "live".equals(mode) ? START_STICKY : START_NOT_STICKY;
     }
 
     /** Replay switches the active car to a recorded one (Creta/Swift); put the user's own car back for live use. */
@@ -156,7 +211,8 @@ public class EngineService extends Service {
         }
     }
 
-    private void startInForeground() {
+    /** Shows (or updates) the ongoing notification. False if Android refused a foreground start. */
+    private boolean startInForeground() {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Car connection", NotificationManager.IMPORTANCE_LOW));
@@ -167,21 +223,39 @@ public class EngineService extends Service {
                 new Intent(this, EngineService.class).setAction(ACTION_STOP), piFlags);
         Notification n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-                .setContentTitle("OBD Dash is reading your car")
-                .setContentText("Tap to open the dashboard")
+                .setContentTitle(title)
+                .setContentText(text)
+                .setOnlyAlertOnce(true)
                 .setContentIntent(open)
                 .addAction(new Notification.Action.Builder(null, "Stop", stop).build())
                 .setOngoing(true)
                 .build();
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-        } else {
-            startForeground(1, n);
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
+                boolean loc = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED;
+                try {
+                    startForeground(1, n, loc ? type | ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION : type);
+                } catch (SecurityException e) {
+                    // Started from the background without "allow all the time" location: read the car, skip GPS.
+                    startForeground(1, n, type);
+                }
+            } else {
+                startForeground(1, n);
+            }
+            return true;
+        } catch (Exception e) {
+            Log.w(TAG, "foreground start refused: " + e);
+            return false;
         }
     }
 
     /** Python's HTTP server cannot be restarted inside the same process, so stopping ends the process. */
     void shutdown() {
+        getSharedPreferences("obd", MODE_PRIVATE).edit().putBoolean("live_running", false).apply();
+        main.removeCallbacks(carGone);
+        if (companion != null) companion.stop();
         try { if (bridge != null) bridge.stop(); } catch (Exception ignored) { }
         try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) { }
         stopForeground(STOP_FOREGROUND_REMOVE);

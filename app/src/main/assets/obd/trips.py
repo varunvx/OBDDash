@@ -13,6 +13,7 @@ def tdir():
     os.makedirs(d, exist_ok=True)
     return d
 SERIES = ["SPEED", "RPM", "ENGINE_LOAD", "THROTTLE_POS", "INTAKE_PRESSURE", "COOLANT_TEMP", "TIMING_ADVANCE", "LPH"]
+GPS_SERIES = ["LAT", "LON", "GPS_SPEED", "ALT"]          # from the phone's GPS, when location is allowed
 SPEED_BANDS = [(0, 1, "Stopped"), (1, 20, "1–20 km/h"), (20, 40, "20–40"), (40, 60, "40–60"), (60, 80, "60–80"), (80, 999, "80+")]
 RPM_BANDS = [(0, 1000, "Idle (<1000)"), (1000, 2000, "1000–2000"), (2000, 3000, "2000–3000"), (3000, 4000, "3000–4000"), (4000, 99999, "4000+")]
 
@@ -98,6 +99,23 @@ def save(summary, series, started, ended):
     with open(os.path.join(DIR, tid + ".json"), "w") as f:
         json.dump(doc, f)
     return tid
+
+
+def to_csv(doc):
+    """One row per second: time, car values, fuel, instant km/L and GPS position."""
+    import io
+    ser = doc.get("series") or {}
+    keys = [k for k in SERIES + GPS_SERIES if k in ser]
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["time", "unix"] + keys + ["KMPL"])
+    for i, t in enumerate(ser.get("t") or []):
+        row = [ser[k][i] if i < len(ser[k]) else None for k in keys]
+        spd = ser["SPEED"][i] if "SPEED" in ser and i < len(ser["SPEED"]) else None
+        lph_ = ser["LPH"][i] if "LPH" in ser and i < len(ser["LPH"]) else None
+        kmpl = round(spd / lph_, 1) if spd and lph_ and spd > 3 else None
+        w.writerow([time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t)), t] + ["" if v is None else v for v in row] + ["" if kmpl is None else kmpl])
+    return out.getvalue()
 
 
 def index():

@@ -73,6 +73,8 @@ fun MoreScreen(vm: DashViewModel, d: Dash) {
     }
     val live = d.conn.status == "connected" && !d.conn.replay
     LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+        item { SectionTitle("Automatic trips", modifier = Modifier.padding(horizontal = 16.dp)) }
+        item { Column(Modifier.padding(horizontal = 16.dp)) { AutoTripsCard() } }
         item { SectionTitle("Advanced tools", modifier = Modifier.padding(horizontal = 16.dp)) }
         TOOLS.forEach { t ->
             item {

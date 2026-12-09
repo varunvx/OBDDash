@@ -293,11 +293,56 @@ class Trip:
         self.save_fill()
         return {"ok": True, **rec}
 
+    CHECKPOINT_S = 10          # an unfinished trip is written to disk this often, so a killed app loses seconds
+    RESUME_WITHIN_S = 15 * 60  # after a restart, carry on the unfinished trip if it was updated this recently
+
+    def checkpoint_file(self):
+        return os.path.join(cars.car_dir(), "trip_active.json")
+
+    def checkpoint(self):
+        try:
+            tmp = self.checkpoint_file() + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump({"d": self.d, "series": self.series, "saved": time.time()}, f)
+            os.replace(tmp, self.checkpoint_file())
+        except Exception:
+            traceback.print_exc()
+        self.checkpoint_next = time.time() + self.CHECKPOINT_S
+
+    def resume(self):
+        """After the app was killed mid-trip: continue it if recent, otherwise save it as a finished trip."""
+        try:
+            with open(self.checkpoint_file()) as f:
+                c = json.load(f)
+        except Exception:
+            return False
+        import trips
+        age = time.time() - c.get("saved", 0)
+        if age < self.RESUME_WITHIN_S:
+            self.active, self.ended = True, None
+            self.d.update(c["d"])
+            for k, v in c["series"].items():
+                self.series[k] = v
+            n = len(self.series["t"])
+            for k in self.series:                       # keys added since (e.g. GPS) start empty: pad them
+                self.series[k] = (self.series[k] + [None] * n)[:n]
+            print(f"resumed the unfinished trip ({age:.0f} s since its last save)", flush=True)
+            return True
+        try:
+            if len(c["series"].get("t", [])) > 10:
+                trips.save(c["d"], c["series"], c["d"]["started"], c["saved"])
+            os.remove(self.checkpoint_file())
+        except Exception:
+            traceback.print_exc()
+        return False
+
     def reset(self, active=False):
+        self.checkpoint_next = 0
+        self.gps = None
         self.active = active
         self.ended = None
         import trips
-        self.series = {k: [] for k in ["t"] + trips.SERIES}
+        self.series = {k: [] for k in ["t"] + trips.SERIES + trips.GPS_SERIES}
         self.series_next = 0
         self.t_last = None
         self.d = dict(started=time.time(), distance_km=0.0, fuel_l=0.0, engine_s=0.0, idle_s=0.0, moving_s=0.0,
@@ -309,6 +354,10 @@ class Trip:
     def end(self):
         was_active = self.active
         self.active, self.ended = False, time.time()
+        try:
+            os.remove(self.checkpoint_file())
+        except OSError:
+            pass
         if was_active and len(self.series["t"]) > 10:
             try:
                 import trips
@@ -323,6 +372,8 @@ class Trip:
 
     def load_last(self):
         """Show the last finished trip after a restart, until a new trip starts."""
+        if self.resume():
+            return
         try:
             with open(self.FILE) as f:
                 d = json.load(f)
@@ -345,7 +396,12 @@ class Trip:
                     self.series[k].append(round(self.lph_from(live) or 0.0, 2))
                 else:
                     self.series[k].append((live.get(k) or {}).get("value"))
+            gps = self.gps if self.gps and now_s - self.gps.get("t", 0) < 5 else {}
+            for k, src in (("LAT", "lat"), ("LON", "lon"), ("GPS_SPEED", "speed"), ("ALT", "alt")):
+                self.series.setdefault(k, [None] * (len(self.series["t"]) - 1)).append(gps.get(src))
             self.series_next = now_s + 1.0
+        if self.active and now_s >= self.checkpoint_next:
+            self.checkpoint()
         g = lambda n: (live.get(n) or {}).get("value")
         rpm, spd, mapk, iat, lam = g("RPM"), g("SPEED"), g("INTAKE_PRESSURE"), g("INTAKE_TEMP"), g("COMMANDED_EQUIV_RATIO")
         now = time.time()
@@ -1699,6 +1755,27 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/trips":
             import trips
             return self.send(200, json.dumps(trips.index()))
+        if u.path.startswith("/api/trips/") and u.path.endswith(".csv"):
+            import trips
+            try:
+                body = trips.to_csv(trips.load(u.path.rsplit("/", 1)[1][:-4])).encode("utf-8")
+            except Exception:
+                return self.send(404, '{"error":"no such trip"}')
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if u.path == "/api/brief":
+            # Small status for the notification and the GPS switch in EngineService.
+            with STATE.lock:
+                t = STATE.trip.snapshot()
+                spd = (STATE.live.get("SPEED") or {}).get("value")
+                out = {"status": STATE.conn.get("status"), "trip_active": t.get("active"), "km": t.get("distance_km"),
+                       "avg_kmpl": t.get("avg_kmpl"), "kmpl_now": t.get("kmpl_now"), "speed": spd,
+                       "cost": t.get("cost"), "currency": t.get("currency"), "started": t.get("started")}
+            return self.send(200, json.dumps(out))
         if u.path.startswith("/api/trips/"):
             import trips
             try:
@@ -1751,6 +1828,20 @@ class Handler(BaseHTTPRequestHandler):
                 READER.switch_car(cid)
             except ValueError as e:
                 return self.send(400, json.dumps({"error": str(e)}))
+            return self.send(200, '{"ok":true}')
+        if u.path == "/api/gps":
+            # A location fix from the phone (EngineService, about once a second while a trip runs).
+            try:
+                fix = {k: float(qs[k][0]) for k in ("lat", "lon") }
+                for k in ("speed", "alt", "acc"):
+                    if k in qs:
+                        fix[k] = round(float(qs[k][0]), 1)
+            except (KeyError, ValueError):
+                return self.send(400, '{"error":"lat and lon needed"}')
+            fix["t"] = time.time()
+            with STATE.lock:
+                STATE.trip.gps = fix
+                STATE.gps = fix
             return self.send(200, '{"ok":true}')
         if u.path == "/api/price":
             # Fuel price per litre, saved for this car; the trip cost uses it from now on.
