@@ -68,6 +68,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     // Trip route map on OpenStreetMap tiles (no API key)
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // Android Auto screen (Android for Cars App Library)
+    implementation("androidx.car.app:app:1.7.0")
 }
 
 chaquopy {

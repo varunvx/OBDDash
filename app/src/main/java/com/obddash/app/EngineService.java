@@ -41,7 +41,7 @@ public class EngineService extends Service {
     public static final String ACTION_CAR_BACK = "com.obddash.app.CAR_BACK";
     /** After the car's Bluetooth disconnects, wait this long (short dropouts) before ending the trip and stopping. */
     static final long CAR_GONE_GRACE_MS = 90_000;
-    static final int HTTP_PORT = 8327;
+    public static final int HTTP_PORT = 8327;
     private static final String CHANNEL = "obd";
 
     /** Non-null once started; the process must restart to change mode (Python runs once per process). */

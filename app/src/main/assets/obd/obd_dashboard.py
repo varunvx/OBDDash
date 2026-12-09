@@ -1771,10 +1771,19 @@ class Handler(BaseHTTPRequestHandler):
             # Small status for the notification and the GPS switch in EngineService.
             with STATE.lock:
                 t = STATE.trip.snapshot()
-                spd = (STATE.live.get("SPEED") or {}).get("value")
-                out = {"status": STATE.conn.get("status"), "trip_active": t.get("active"), "km": t.get("distance_km"),
+                g = lambda *names: next(((STATE.live.get(n) or {}).get("value") for n in names
+                                         if (STATE.live.get(n) or {}).get("value") is not None), None)
+                spd = g("SPEED")
+                p = (STATE.vehicle or {}).get("profile") or {}
+                out = {"status": STATE.conn.get("status"), "replay": bool(STATE.conn.get("replay")),
+                       "car": p.get("name"),
+                       "trip_active": t.get("active"), "km": t.get("distance_km"),
                        "avg_kmpl": t.get("avg_kmpl"), "kmpl_now": t.get("kmpl_now"), "speed": spd,
-                       "cost": t.get("cost"), "currency": t.get("currency"), "started": t.get("started")}
+                       "cost": t.get("cost"), "currency": t.get("currency"), "started": t.get("started"),
+                       "fuel_l": t.get("fuel_l"), "lph": t.get("lph"), "idle_s": t.get("idle_s"),
+                       "engine_s": t.get("engine_s"), "rpm": g("RPM"), "load": g("ENGINE_LOAD", "HY_ECM_ENGINE_LOAD"),
+                       "pedal": g("ACCELERATOR_POS_D", "THROTTLE_POS"), "coolant": g("COOLANT_TEMP", "HY_ECM_COOLANT_TEMP"),
+                       "volts": g("CONTROL_MODULE_VOLTAGE", "ELM_VOLTAGE"), "now": time.time()}
             return self.send(200, json.dumps(out))
         if u.path.startswith("/api/trips/"):
             import trips
