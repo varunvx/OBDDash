@@ -315,15 +315,15 @@ fun Gauge(
                     val outer = r - stroke * 0.6f
                     drawLine(tickColor, Offset(c.x + inner * cos(ang).toFloat(), c.y + inner * sin(ang).toFloat()),
                         Offset(c.x + outer * cos(ang).toFloat(), c.y + outer * sin(ang).toFloat()), strokeWidth = 1.5.dp.toPx())
-                    val lr = r - stroke * 2.3f
+                    val lr = r - stroke * 1.95f
                     val txt = textMeasurer.measure(tickLabel(t), tickStyle)
                     drawText(txt, topLeft = Offset(c.x + lr * cos(ang).toFloat() - txt.size.width / 2f,
                         c.y + lr * sin(ang).toFloat() - txt.size.height / 2f))
                     t += majorEvery
                 }
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (value == null) "—" else "%,d".format(Math.round(value)), fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 36.dp)) {
+                Text(if (value == null) "—" else "%,d".format(Math.round(value)), fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
                 Text(unit, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,

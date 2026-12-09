@@ -55,6 +55,7 @@ object Fmt {
         return when {
             unit == "rpm" || unit == "km/h" || unit == "km" && a >= 100 -> "%,d".format(v.roundToLong())
             unit == "V" -> "%.1f".format(v)
+            unit == "°C" || unit == "kPa" -> "%.0f".format(v)
             unit == "λ" -> "%.2f".format(v)
             a >= 1000 -> "%,d".format(v.roundToLong())
             a >= 100 -> "%.0f".format(v)

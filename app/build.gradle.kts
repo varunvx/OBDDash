@@ -18,8 +18,8 @@ android {
         versionCode = 1
         versionName = "1.0"
         ndk {
-            // Real phones. Add "x86_64" to run on an emulator.
-            abiFilters += listOf("arm64-v8a")
+            // Real phones. For an emulator build: gradlew assembleDebug -Pabis=x86_64
+            abiFilters += (project.findProperty("abis") as String? ?: "arm64-v8a").split(",")
         }
     }
 

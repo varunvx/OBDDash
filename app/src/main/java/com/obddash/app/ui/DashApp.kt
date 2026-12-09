@@ -148,9 +148,14 @@ fun DashApp(
                     Column(Modifier.fillMaxSize()) {
                         ConnBanner(d.conn, reachable, vm)
                         Box(Modifier.weight(1f)) {
-                            when (tab) {
-                                Tab.Live -> LiveScreen(vm, d)
-                                else -> ComingSoon(tab)
+                            val open = tripOpen
+                            when {
+                                open != null -> TripDetailScreen(vm, open)
+                                tab == Tab.Live -> LiveScreen(vm, d)
+                                tab == Tab.Health -> HealthScreen(vm, d)
+                                tab == Tab.Trip -> TripScreen(vm, d, onOpenTrip = { tripOpen = it })
+                                tab == Tab.Car -> CarScreen(vm, d)
+                                else -> MoreScreen(vm, d)
                             }
                         }
                     }
@@ -234,12 +239,5 @@ private fun Starting(note: String) {
         CircularProgressIndicator()
         Spacer(Modifier.height(20.dp))
         Text(note, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
-@Composable
-private fun ComingSoon(tab: Tab) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("${tab.label} is coming in the next update.", style = MaterialTheme.typography.bodyLarge)
     }
 }
