@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
                         startupNote = ::startupNote,
                         onBluetoothSettings = ::openBluetoothSettings,
                         onStop = ::stopEngine,
+                        onBackToStart = { RestartActivity.restart(this) },
                     )
                 } else {
                     StartScreen(

@@ -94,6 +94,7 @@ fun DashApp(
     startupNote: () -> String,
     onBluetoothSettings: () -> Unit,
     onStop: () -> Unit,
+    onBackToStart: () -> Unit,
 ) {
     val dash by vm.dash.collectAsStateWithLifecycle()
     val reachable by vm.reachable.collectAsStateWithLifecycle()
@@ -119,7 +120,7 @@ fun DashApp(
                         navigationIcon = { IconButton(onClick = { tripOpen = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                     )
                 } else {
-                    DashTopBar(dash, onBluetoothSettings, onStop)
+                    DashTopBar(dash, onBluetoothSettings, onStop, onBackToStart)
                 }
             },
             bottomBar = {
@@ -168,7 +169,7 @@ fun DashApp(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DashTopBar(dash: Dash?, onBluetoothSettings: () -> Unit, onStop: () -> Unit) {
+private fun DashTopBar(dash: Dash?, onBluetoothSettings: () -> Unit, onStop: () -> Unit, onBackToStart: () -> Unit) {
     val p = dash?.vehicle?.profile
     var menu by remember { mutableStateOf(false) }
     TopAppBar(
@@ -199,6 +200,11 @@ private fun DashTopBar(dash: Dash?, onBluetoothSettings: () -> Unit, onStop: () 
             }
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Menu") }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text(if (dash?.conn?.replay == true) "Connect to my car" else "Back to start screen") },
+                    leadingIcon = { Icon(Icons.Outlined.DirectionsCar, null) },
+                    onClick = { menu = false; onBackToStart() },
+                )
                 DropdownMenuItem(text = { Text("Bluetooth settings") }, leadingIcon = { Icon(Icons.Outlined.Bluetooth, null) },
                     onClick = { menu = false; onBluetoothSettings() })
                 DropdownMenuItem(text = { Text("Stop and exit") }, leadingIcon = { Icon(Icons.Outlined.PowerSettingsNew, null) },
