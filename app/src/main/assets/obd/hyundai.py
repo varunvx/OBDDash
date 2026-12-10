@@ -76,6 +76,18 @@ MAKES = {"Hyundai": {"modules": MODULES, "defs": "hyundai_pids.json"},
          "Suzuki": {"modules": SUZUKI_MODULES, "defs": "suzuki_pids.json"}}
 
 
+# Car makes whose module definitions we have. Everything else gets standard OBD only:
+# never probe Hyundai addresses on another brand's car.
+MAKE_ALIASES = {"hyundai": "Hyundai", "kia": "Hyundai",            # Kia shares Hyundai's modules and definitions
+                "suzuki": "Suzuki", "maruti": "Suzuki", "maruti suzuki": "Suzuki"}
+
+
+def make_key(make):
+    """'Kia' -> 'Hyundai', 'Maruti Suzuki' -> 'Suzuki', 'Tata' -> None."""
+    m = (make or "").strip().lower()
+    return MAKE_ALIASES.get(m) or next((v for k, v in MAKE_ALIASES.items() if m.startswith(k)), None)
+
+
 def load_defs(fname="hyundai_pids.json"):
     try:
         with open(os.path.join(HERE, fname)) as f:
@@ -184,7 +196,7 @@ class Scanner:
     def __init__(self, link, log=lambda *_: None, make="Hyundai"):
         self.link = link
         self.log = log
-        cfg = MAKES.get(make, MAKES["Hyundai"])
+        cfg = MAKES[make_key(make) or "Hyundai"]
         self.make = make
         self.modules = cfg["modules"]
         self.defs = load_defs(cfg["defs"])

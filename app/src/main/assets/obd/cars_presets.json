@@ -1,0 +1,1943 @@
+{
+ "note": "Typical published specs for popular cars (engine size, cylinders, fuel tank). Values are typical: owners should check them against their own car's manual. Add cars here; no code change needed.",
+ "version": 1,
+ "cars": [
+  {
+   "id": "maruti-alto-800-2012",
+   "make": "Maruti Suzuki",
+   "model": "Alto 800",
+   "from": 2012,
+   "to": 2023,
+   "variants": [
+    {
+     "name": "0.8 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 796,
+     "cylinders": 3,
+     "tank": 35
+    },
+    {
+     "name": "0.8 CNG",
+     "fuel": "cng",
+     "engine_cc": 796,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "maruti-alto-k10-2014",
+   "make": "Maruti Suzuki",
+   "model": "Alto K10",
+   "from": 2014,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 27
+    },
+    {
+     "name": "1.0 CNG",
+     "fuel": "cng",
+     "engine_cc": 998,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "maruti-s-presso-2019",
+   "make": "Maruti Suzuki",
+   "model": "S-Presso",
+   "from": 2019,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 27
+    },
+    {
+     "name": "1.0 CNG",
+     "fuel": "cng",
+     "engine_cc": 998,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "maruti-celerio-2021",
+   "make": "Maruti Suzuki",
+   "model": "Celerio",
+   "from": 2021,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 32
+    },
+    {
+     "name": "1.0 CNG",
+     "fuel": "cng",
+     "engine_cc": 998,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "maruti-wagonr-2019",
+   "make": "Maruti Suzuki",
+   "model": "WagonR",
+   "from": 2019,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 32
+    },
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 32
+    },
+    {
+     "name": "1.0 CNG",
+     "fuel": "cng",
+     "engine_cc": 998,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "maruti-swift-2018",
+   "make": "Maruti Suzuki",
+   "model": "Swift",
+   "from": 2018,
+   "to": 2024,
+   "variants": [
+    {
+     "name": "1.2 Petrol (K12)",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.3 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1248,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "maruti-swift-2024",
+   "make": "Maruti Suzuki",
+   "model": "Swift",
+   "from": 2024,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol (Z12E)",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "maruti-swift-2011",
+   "make": "Maruti Suzuki",
+   "model": "Swift",
+   "from": 2011,
+   "to": 2017,
+   "variants": [
+    {
+     "name": "1.2 Petrol (K12M)",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 42
+    },
+    {
+     "name": "1.3 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1248,
+     "cylinders": 4,
+     "tank": 42
+    }
+   ]
+  },
+  {
+   "id": "maruti-dzire-2017",
+   "make": "Maruti Suzuki",
+   "model": "Dzire",
+   "from": 2017,
+   "to": 2024,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.3 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1248,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "maruti-dzire-2024",
+   "make": "Maruti Suzuki",
+   "model": "Dzire",
+   "from": 2024,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol (Z12E)",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "maruti-baleno-2015",
+   "make": "Maruti Suzuki",
+   "model": "Baleno",
+   "from": 2015,
+   "to": 2022,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.3 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1248,
+     "cylinders": 4,
+     "tank": 37
+    }
+   ]
+  },
+  {
+   "id": "maruti-baleno-2022",
+   "make": "Maruti Suzuki",
+   "model": "Baleno",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "maruti-ignis-2017",
+   "make": "Maruti Suzuki",
+   "model": "Ignis",
+   "from": 2017,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 32
+    }
+   ]
+  },
+  {
+   "id": "maruti-fronx-2023",
+   "make": "Maruti Suzuki",
+   "model": "Fronx",
+   "from": 2023,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "maruti-vitara-brezza-2016",
+   "make": "Maruti Suzuki",
+   "model": "Vitara Brezza",
+   "from": 2016,
+   "to": 2022,
+   "variants": [
+    {
+     "name": "1.3 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1248,
+     "cylinders": 4,
+     "tank": 48
+    },
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1462,
+     "cylinders": 4,
+     "tank": 48
+    }
+   ]
+  },
+  {
+   "id": "maruti-brezza-2022",
+   "make": "Maruti Suzuki",
+   "model": "Brezza",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1462,
+     "cylinders": 4,
+     "tank": 48
+    },
+    {
+     "name": "1.5 CNG",
+     "fuel": "cng",
+     "engine_cc": 1462,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "maruti-ertiga-2018",
+   "make": "Maruti Suzuki",
+   "model": "Ertiga",
+   "from": 2018,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1462,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.5 CNG",
+     "fuel": "cng",
+     "engine_cc": 1462,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "maruti-ciaz-2014",
+   "make": "Maruti Suzuki",
+   "model": "Ciaz",
+   "from": 2014,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1462,
+     "cylinders": 4,
+     "tank": 43
+    },
+    {
+     "name": "1.3 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1248,
+     "cylinders": 4,
+     "tank": 43
+    }
+   ]
+  },
+  {
+   "id": "maruti-grand-vitara-2022",
+   "make": "Maruti Suzuki",
+   "model": "Grand Vitara",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Mild hybrid",
+     "fuel": "petrol",
+     "engine_cc": 1462,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Strong hybrid",
+     "fuel": "hybrid",
+     "engine_cc": 1490,
+     "cylinders": 3,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "hyundai-eon-2011",
+   "make": "Hyundai",
+   "model": "Eon",
+   "from": 2011,
+   "to": 2019,
+   "variants": [
+    {
+     "name": "0.8 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 814,
+     "cylinders": 3,
+     "tank": 32
+    },
+    {
+     "name": "1.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 32
+    }
+   ]
+  },
+  {
+   "id": "hyundai-santro-2018",
+   "make": "Hyundai",
+   "model": "Santro",
+   "from": 2018,
+   "to": 2022,
+   "variants": [
+    {
+     "name": "1.1 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1086,
+     "cylinders": 4,
+     "tank": 35
+    },
+    {
+     "name": "1.1 CNG",
+     "fuel": "cng",
+     "engine_cc": 1086,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "hyundai-i10-2007",
+   "make": "Hyundai",
+   "model": "i10",
+   "from": 2007,
+   "to": 2016,
+   "variants": [
+    {
+     "name": "1.1 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1086,
+     "cylinders": 4,
+     "tank": 35
+    },
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 35
+    }
+   ]
+  },
+  {
+   "id": "hyundai-grand-i10-2013",
+   "make": "Hyundai",
+   "model": "Grand i10",
+   "from": 2013,
+   "to": 2019,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 43
+    },
+    {
+     "name": "1.1 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1120,
+     "cylinders": 3,
+     "tank": 43
+    }
+   ]
+  },
+  {
+   "id": "hyundai-grand-i10-nios-2019",
+   "make": "Hyundai",
+   "model": "Grand i10 Nios",
+   "from": 2019,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.2 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1186,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "hyundai-aura-2020",
+   "make": "Hyundai",
+   "model": "Aura",
+   "from": 2020,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.2 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1186,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "hyundai-elite-i20-2014",
+   "make": "Hyundai",
+   "model": "Elite i20",
+   "from": 2014,
+   "to": 2020,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.4 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1396,
+     "cylinders": 4,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "hyundai-i20-2020",
+   "make": "Hyundai",
+   "model": "i20",
+   "from": 2020,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol (Kappa)",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1493,
+     "cylinders": 4,
+     "tank": 37
+    }
+   ]
+  },
+  {
+   "id": "hyundai-venue-2019",
+   "make": "Hyundai",
+   "model": "Venue",
+   "from": 2019,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1493,
+     "cylinders": 4,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "hyundai-exter-2023",
+   "make": "Hyundai",
+   "model": "Exter",
+   "from": 2023,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "hyundai-creta-2015",
+   "make": "Hyundai",
+   "model": "Creta",
+   "from": 2015,
+   "to": 2020,
+   "variants": [
+    {
+     "name": "1.6 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1591,
+     "cylinders": 4,
+     "tank": 55
+    },
+    {
+     "name": "1.6 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1582,
+     "cylinders": 4,
+     "tank": 55
+    },
+    {
+     "name": "1.4 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1396,
+     "cylinders": 4,
+     "tank": 55
+    }
+   ]
+  },
+  {
+   "id": "hyundai-creta-2020",
+   "make": "Hyundai",
+   "model": "Creta",
+   "from": 2020,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 50
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1493,
+     "cylinders": 4,
+     "tank": 50
+    },
+    {
+     "name": "1.4 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1353,
+     "cylinders": 4,
+     "tank": 50
+    },
+    {
+     "name": "1.5 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1482,
+     "cylinders": 4,
+     "tank": 50
+    }
+   ]
+  },
+  {
+   "id": "hyundai-verna-2017",
+   "make": "Hyundai",
+   "model": "Verna",
+   "from": 2017,
+   "to": 2023,
+   "variants": [
+    {
+     "name": "1.6 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1591,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1493,
+     "cylinders": 4,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "hyundai-verna-2023",
+   "make": "Hyundai",
+   "model": "Verna",
+   "from": 2023,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1482,
+     "cylinders": 4,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "kia-sonet-2020",
+   "make": "Kia",
+   "model": "Sonet",
+   "from": 2020,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 998,
+     "cylinders": 3,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1493,
+     "cylinders": 4,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "kia-seltos-2019",
+   "make": "Kia",
+   "model": "Seltos",
+   "from": 2019,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 50
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1493,
+     "cylinders": 4,
+     "tank": 50
+    },
+    {
+     "name": "1.4 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1353,
+     "cylinders": 4,
+     "tank": 50
+    },
+    {
+     "name": "1.5 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1482,
+     "cylinders": 4,
+     "tank": 50
+    }
+   ]
+  },
+  {
+   "id": "kia-carens-2022",
+   "make": "Kia",
+   "model": "Carens",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1493,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1482,
+     "cylinders": 4,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "tata-tiago-2016",
+   "make": "Tata",
+   "model": "Tiago",
+   "from": 2016,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1199,
+     "cylinders": 3,
+     "tank": 35
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1199,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "tata-tigor-2017",
+   "make": "Tata",
+   "model": "Tigor",
+   "from": 2017,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1199,
+     "cylinders": 3,
+     "tank": 35
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1199,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "tata-punch-2021",
+   "make": "Tata",
+   "model": "Punch",
+   "from": 2021,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1199,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1199,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "tata-altroz-2020",
+   "make": "Tata",
+   "model": "Altroz",
+   "from": 2020,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1199,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.2 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1199,
+     "cylinders": 3,
+     "tank": 37
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1199,
+     "cylinders": 3
+    }
+   ]
+  },
+  {
+   "id": "tata-nexon-2017",
+   "make": "Tata",
+   "model": "Nexon",
+   "from": 2017,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1199,
+     "cylinders": 3,
+     "tank": 44
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 44
+    }
+   ]
+  },
+  {
+   "id": "tata-harrier-2019",
+   "make": "Tata",
+   "model": "Harrier",
+   "from": 2019,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.0 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1956,
+     "cylinders": 4,
+     "tank": 50
+    }
+   ]
+  },
+  {
+   "id": "tata-safari-2021",
+   "make": "Tata",
+   "model": "Safari",
+   "from": 2021,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.0 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1956,
+     "cylinders": 4,
+     "tank": 50
+    }
+   ]
+  },
+  {
+   "id": "mahindra-bolero-2011",
+   "make": "Mahindra",
+   "model": "Bolero",
+   "from": 2011,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1493,
+     "cylinders": 3,
+     "tank": 60
+    }
+   ]
+  },
+  {
+   "id": "mahindra-xuv300-2019",
+   "make": "Mahindra",
+   "model": "XUV300",
+   "from": 2019,
+   "to": 2024,
+   "variants": [
+    {
+     "name": "1.2 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 3,
+     "tank": 42
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 42
+    }
+   ]
+  },
+  {
+   "id": "mahindra-xuv-3xo-2024",
+   "make": "Mahindra",
+   "model": "XUV 3XO",
+   "from": 2024,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 3,
+     "tank": 42
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 42
+    }
+   ]
+  },
+  {
+   "id": "mahindra-xuv500-2011",
+   "make": "Mahindra",
+   "model": "XUV500",
+   "from": 2011,
+   "to": 2021,
+   "variants": [
+    {
+     "name": "2.2 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 2179,
+     "cylinders": 4,
+     "tank": 70
+    }
+   ]
+  },
+  {
+   "id": "mahindra-xuv700-2021",
+   "make": "Mahindra",
+   "model": "XUV700",
+   "from": 2021,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1997,
+     "cylinders": 4,
+     "tank": 60
+    },
+    {
+     "name": "2.2 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 2184,
+     "cylinders": 4,
+     "tank": 60
+    }
+   ]
+  },
+  {
+   "id": "mahindra-scorpio-n-2022",
+   "make": "Mahindra",
+   "model": "Scorpio-N",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1997,
+     "cylinders": 4,
+     "tank": 57
+    },
+    {
+     "name": "2.2 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 2184,
+     "cylinders": 4,
+     "tank": 57
+    }
+   ]
+  },
+  {
+   "id": "mahindra-thar-2020",
+   "make": "Mahindra",
+   "model": "Thar",
+   "from": 2020,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1997,
+     "cylinders": 4,
+     "tank": 57
+    },
+    {
+     "name": "2.2 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 2184,
+     "cylinders": 4,
+     "tank": 57
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 57
+    }
+   ]
+  },
+  {
+   "id": "honda-amaze-2018",
+   "make": "Honda",
+   "model": "Amaze",
+   "from": 2018,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1199,
+     "cylinders": 4,
+     "tank": 35
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 35
+    }
+   ]
+  },
+  {
+   "id": "honda-city-2014",
+   "make": "Honda",
+   "model": "City",
+   "from": 2014,
+   "to": 2020,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1497,
+     "cylinders": 4,
+     "tank": 40
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 40
+    }
+   ]
+  },
+  {
+   "id": "honda-city-2020",
+   "make": "Honda",
+   "model": "City",
+   "from": 2020,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 40
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 40
+    },
+    {
+     "name": "1.5 e:HEV hybrid",
+     "fuel": "hybrid",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 35
+    }
+   ]
+  },
+  {
+   "id": "honda-elevate-2023",
+   "make": "Honda",
+   "model": "Elevate",
+   "from": 2023,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 40
+    }
+   ]
+  },
+  {
+   "id": "toyota-glanza-2022",
+   "make": "Toyota",
+   "model": "Glanza",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1197,
+     "cylinders": 4,
+     "tank": 37
+    },
+    {
+     "name": "1.2 CNG",
+     "fuel": "cng",
+     "engine_cc": 1197,
+     "cylinders": 4
+    }
+   ]
+  },
+  {
+   "id": "toyota-urban-cruiser-hyryder-2022",
+   "make": "Toyota",
+   "model": "Urban Cruiser Hyryder",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Mild hybrid",
+     "fuel": "petrol",
+     "engine_cc": 1462,
+     "cylinders": 4,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Strong hybrid",
+     "fuel": "hybrid",
+     "engine_cc": 1490,
+     "cylinders": 3,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "toyota-innova-crysta-2016",
+   "make": "Toyota",
+   "model": "Innova Crysta",
+   "from": 2016,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.4 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 2393,
+     "cylinders": 4,
+     "tank": 55
+    },
+    {
+     "name": "2.7 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 2694,
+     "cylinders": 4,
+     "tank": 55
+    }
+   ]
+  },
+  {
+   "id": "toyota-innova-hycross-2022",
+   "make": "Toyota",
+   "model": "Innova Hycross",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1987,
+     "cylinders": 4,
+     "tank": 52
+    },
+    {
+     "name": "2.0 Strong hybrid",
+     "fuel": "hybrid",
+     "engine_cc": 1987,
+     "cylinders": 4,
+     "tank": 52
+    }
+   ]
+  },
+  {
+   "id": "toyota-fortuner-2016",
+   "make": "Toyota",
+   "model": "Fortuner",
+   "from": 2016,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.8 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 2755,
+     "cylinders": 4,
+     "tank": 80
+    },
+    {
+     "name": "2.7 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 2694,
+     "cylinders": 4,
+     "tank": 80
+    }
+   ]
+  },
+  {
+   "id": "renault-kwid-2015",
+   "make": "Renault",
+   "model": "Kwid",
+   "from": 2015,
+   "to": null,
+   "variants": [
+    {
+     "name": "0.8 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 799,
+     "cylinders": 3,
+     "tank": 28
+    },
+    {
+     "name": "1.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 28
+    }
+   ]
+  },
+  {
+   "id": "renault-kiger-2021",
+   "make": "Renault",
+   "model": "Kiger",
+   "from": 2021,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 40
+    },
+    {
+     "name": "1.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 40
+    }
+   ]
+  },
+  {
+   "id": "renault-triber-2019",
+   "make": "Renault",
+   "model": "Triber",
+   "from": 2019,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 40
+    }
+   ]
+  },
+  {
+   "id": "nissan-magnite-2020",
+   "make": "Nissan",
+   "model": "Magnite",
+   "from": 2020,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 40
+    },
+    {
+     "name": "1.0 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 40
+    }
+   ]
+  },
+  {
+   "id": "mg-hector-2019",
+   "make": "MG",
+   "model": "Hector",
+   "from": 2019,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1451,
+     "cylinders": 4,
+     "tank": 60
+    },
+    {
+     "name": "2.0 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1956,
+     "cylinders": 4,
+     "tank": 60
+    }
+   ]
+  },
+  {
+   "id": "mg-astor-2021",
+   "make": "MG",
+   "model": "Astor",
+   "from": 2021,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 48
+    }
+   ]
+  },
+  {
+   "id": "skoda-kushaq-2021",
+   "make": "Skoda",
+   "model": "Kushaq",
+   "from": 2021,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 TSI",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 50
+    },
+    {
+     "name": "1.5 TSI",
+     "fuel": "petrol",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 50
+    }
+   ]
+  },
+  {
+   "id": "skoda-slavia-2022",
+   "make": "Skoda",
+   "model": "Slavia",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 TSI",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 45
+    },
+    {
+     "name": "1.5 TSI",
+     "fuel": "petrol",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "volkswagen-taigun-2021",
+   "make": "Volkswagen",
+   "model": "Taigun",
+   "from": 2021,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 TSI",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 50
+    },
+    {
+     "name": "1.5 TSI",
+     "fuel": "petrol",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 50
+    }
+   ]
+  },
+  {
+   "id": "volkswagen-virtus-2022",
+   "make": "Volkswagen",
+   "model": "Virtus",
+   "from": 2022,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.0 TSI",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 45
+    },
+    {
+     "name": "1.5 TSI",
+     "fuel": "petrol",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "volkswagen-polo-2010",
+   "make": "Volkswagen",
+   "model": "Polo",
+   "from": 2010,
+   "to": 2022,
+   "variants": [
+    {
+     "name": "1.0 TSI",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 45
+    },
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1198,
+     "cylinders": 3,
+     "tank": 45
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 45
+    }
+   ]
+  },
+  {
+   "id": "ford-figo-2015",
+   "make": "Ford",
+   "model": "Figo",
+   "from": 2015,
+   "to": 2021,
+   "variants": [
+    {
+     "name": "1.2 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1194,
+     "cylinders": 3,
+     "tank": 42
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 42
+    }
+   ]
+  },
+  {
+   "id": "ford-ecosport-2013",
+   "make": "Ford",
+   "model": "EcoSport",
+   "from": 2013,
+   "to": 2021,
+   "variants": [
+    {
+     "name": "1.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1497,
+     "cylinders": 3,
+     "tank": 52
+    },
+    {
+     "name": "1.5 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 52
+    }
+   ]
+  },
+  {
+   "id": "jeep-compass-2017",
+   "make": "Jeep",
+   "model": "Compass",
+   "from": 2017,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.0 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1956,
+     "cylinders": 4,
+     "tank": 60
+    },
+    {
+     "name": "1.4 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1368,
+     "cylinders": 4,
+     "tank": 60
+    }
+   ]
+  },
+  {
+   "id": "toyota-corolla-2019",
+   "make": "Toyota",
+   "model": "Corolla",
+   "from": 2019,
+   "to": null,
+   "variants": [
+    {
+     "name": "1.8 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1798,
+     "cylinders": 4,
+     "tank": 50
+    },
+    {
+     "name": "2.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1987,
+     "cylinders": 4,
+     "tank": 50
+    },
+    {
+     "name": "1.8 Hybrid",
+     "fuel": "hybrid",
+     "engine_cc": 1798,
+     "cylinders": 4,
+     "tank": 43
+    }
+   ]
+  },
+  {
+   "id": "toyota-camry-2018",
+   "make": "Toyota",
+   "model": "Camry",
+   "from": 2018,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 2487,
+     "cylinders": 4,
+     "tank": 60
+    },
+    {
+     "name": "2.5 Hybrid",
+     "fuel": "hybrid",
+     "engine_cc": 2487,
+     "cylinders": 4,
+     "tank": 50
+    }
+   ]
+  },
+  {
+   "id": "honda-civic-2016",
+   "make": "Honda",
+   "model": "Civic",
+   "from": 2016,
+   "to": 2021,
+   "variants": [
+    {
+     "name": "2.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1996,
+     "cylinders": 4,
+     "tank": 47
+    },
+    {
+     "name": "1.5 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1498,
+     "cylinders": 4,
+     "tank": 47
+    }
+   ]
+  },
+  {
+   "id": "volkswagen-golf-2013",
+   "make": "Volkswagen",
+   "model": "Golf",
+   "from": 2013,
+   "to": 2020,
+   "variants": [
+    {
+     "name": "1.4 TSI",
+     "fuel": "petrol",
+     "engine_cc": 1395,
+     "cylinders": 4,
+     "tank": 50
+    },
+    {
+     "name": "2.0 TDI",
+     "fuel": "diesel",
+     "engine_cc": 1968,
+     "cylinders": 4,
+     "tank": 50
+    }
+   ]
+  },
+  {
+   "id": "ford-focus-2011",
+   "make": "Ford",
+   "model": "Focus",
+   "from": 2011,
+   "to": 2018,
+   "variants": [
+    {
+     "name": "2.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1999,
+     "cylinders": 4,
+     "tank": 47
+    },
+    {
+     "name": "1.0 EcoBoost",
+     "fuel": "petrol",
+     "engine_cc": 999,
+     "cylinders": 3,
+     "tank": 52
+    }
+   ]
+  },
+  {
+   "id": "hyundai-tucson-2021",
+   "make": "Hyundai",
+   "model": "Tucson",
+   "from": 2021,
+   "to": null,
+   "variants": [
+    {
+     "name": "2.5 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 2497,
+     "cylinders": 4,
+     "tank": 54
+    },
+    {
+     "name": "1.6 Turbo Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1598,
+     "cylinders": 4,
+     "tank": 54
+    },
+    {
+     "name": "2.0 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1997,
+     "cylinders": 4,
+     "tank": 54
+    }
+   ]
+  },
+  {
+   "id": "kia-sportage-2016",
+   "make": "Kia",
+   "model": "Sportage",
+   "from": 2016,
+   "to": 2021,
+   "variants": [
+    {
+     "name": "2.0 Petrol",
+     "fuel": "petrol",
+     "engine_cc": 1999,
+     "cylinders": 4,
+     "tank": 62
+    },
+    {
+     "name": "2.0 Diesel",
+     "fuel": "diesel",
+     "engine_cc": 1995,
+     "cylinders": 4,
+     "tank": 62
+    }
+   ]
+  }
+ ]
+}

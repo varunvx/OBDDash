@@ -177,6 +177,9 @@ class State:
             return json.dumps(d, default=str)
 
 
+FUEL = dict(cars.FUELS["petrol"], name="petrol")     # the active car's fuel; set by Trip()
+
+
 def derived(live):
     g = lambda n: (live.get(n) or {}).get("value")
     out = []
@@ -194,10 +197,12 @@ def derived(live):
         out.append({"name": "TOTAL_FUEL_TRIM_1", "desc": "Total fuel trim bank 1 (short + long)", "value": round(st + lt, 2), "unit": "%"})
     maf, spd = g("MAF"), g("SPEED")
     if maf is not None:
-        lph = maf / 14.7 / 740 * 3600
-        out.append({"name": "FUEL_FLOW_EST", "desc": "Estimated fuel flow from MAF", "value": round(lph, 2), "unit": "L/h"})
+        f = FUEL
+        per_h = maf / f["afr"] * 3600 / (f["density"] * 1000 if f["density"] else 1000)
+        u = f["unit"]
+        out.append({"name": "FUEL_FLOW_EST", "desc": "Estimated fuel flow from MAF", "value": round(per_h, 2), "unit": f"{u}/h"})
         if spd and spd > 3:
-            out.append({"name": "ECONOMY_EST", "desc": "Estimated economy", "value": round(spd / lph, 1) if lph else None, "unit": "km/L"})
+            out.append({"name": "ECONOMY_EST", "desc": "Estimated economy", "value": round(spd / per_h, 1) if per_h else None, "unit": f"km/{u}"})
     rpm, spd = g("RPM"), g("SPEED")
     if rpm and spd and spd > 5:
         out.append({"name": "RPM_PER_KMH", "desc": "Engine rpm per km/h (indicates gear)", "value": round(rpm / spd, 1), "unit": "rpm/(km/h)"})
@@ -206,14 +211,13 @@ def derived(live):
 
 # ----------------------------------------------------------------------------------------
 class Trip:
-    """Trip computer. Fuel is estimated by speed-density (the Creta has no MAF sensor):
-    air g/s = MAP * displacement * rpm/120 * VE / (R * T); fuel = air / (14.7 * lambda)."""
+    """Trip computer. Fuel flow, best source first:
+    1. the engine's own fuel rate (PID 5E), 2. measured airflow (MAF) / air-fuel ratio,
+    3. speed-density (petrol, CNG, LPG only): air g/s = MAP * displacement * rpm/120 * VE / (R * T).
+    Diesels run lean (lambda well above 1), so for them 2 and 3 are only rough.
+    Amounts are litres, or kg for CNG (FUEL["unit"])."""
     def __init__(self):
-        p = car_profile()
-        self.disp = float(p.get("displacement_l", 1.6)) / 1000.0
-        self.ve = float(p.get("volumetric_efficiency", 0.85))
-        self.price = float(p.get("fuel_price", 100.0))
-        self.cur = p.get("currency", "")
+        self.apply_profile()
         self.car = cars.active_id()
         self.FILE = os.path.join(cars.car_dir(), "trip_last.json")
         self.FILL_FILE = os.path.join(cars.car_dir(), "fuel_calibration.json")
@@ -221,6 +225,18 @@ class Trip:
         self.fill_t = None
         self.fill_saved = 0
         self.reset()
+
+    def apply_profile(self):
+        """Take fuel type, engine size and price from the active car profile."""
+        global FUEL
+        p = car_profile()
+        self.fuel = p.get("fuel", "petrol")
+        FUEL = dict(cars.FUELS.get(self.fuel, cars.FUELS["petrol"]), name=self.fuel)
+        self.afr, self.density, self.unit = FUEL["afr"], FUEL["density"], FUEL["unit"]
+        self.disp = float(p.get("displacement_l", 1.6)) / 1000.0
+        self.ve = float(p.get("volumetric_efficiency", 0.85))
+        self.price = float(p.get("fuel_price", 100.0))
+        self.cur = p.get("currency", "")
 
     # ---- fill-to-fill calibration: real litres pumped vs litres estimated since the last full tank ----
 
@@ -238,18 +254,29 @@ class Trip:
         except Exception:
             pass
 
+    def fuel_per_h(self, grams_per_s):
+        """Fuel g/s -> litres (or kg) per hour."""
+        return grams_per_s * 3600 / (self.density * 1000 if self.density else 1000)
+
     def lph_from(self, live):
+        """Fuel use per hour in the car's fuel unit (L/h, or kg/h for CNG)."""
         g = lambda n: (live.get(n) or {}).get("value")
         rpm, mapk, iat, lam = g("RPM"), g("INTAKE_PRESSURE"), g("INTAKE_TEMP"), g("COMMANDED_EQUIV_RATIO")
-        maf = g("MAF")
-        if maf is not None and rpm and rpm > 300:          # measured airflow beats the speed-density estimate
-            self.method = "airflow sensor (MAF)"
-            return maf * (self.ve / 0.85) / (14.7 * (lam or 1.0)) * 3600 / 745.0
-        self.method = "intake pressure estimate"
-        if None in (rpm, mapk, iat) or rpm <= 300:
+        maf, rate = g("MAF"), g("FUEL_RATE")
+        if rpm is None or rpm <= 300:
             return None
+        if rate is not None and self.unit == "L":         # the engine computer's own figure (L/h)
+            self.method = "engine fuel rate"
+            return rate * (self.ve / 0.85)
+        diesel = self.fuel == "diesel"
+        if maf is not None:                               # measured airflow beats the speed-density estimate
+            self.method = "airflow sensor (MAF), rough for a diesel" if diesel else "airflow sensor (MAF)"
+            return self.fuel_per_h(maf * (self.ve / 0.85) / (self.afr * (lam or (1.6 if diesel else 1.0))))
+        if None in (mapk, iat):
+            return None
+        self.method = "intake pressure estimate, rough for a diesel" if diesel else "intake pressure estimate"
         air = (mapk * 1000) * (self.disp * rpm / 120.0) * self.ve / (287.05 * (iat + 273.15)) * 1000.0  # g/s
-        return air / (14.7 * (lam or 1.0)) * 3600 / 745.0
+        return self.fuel_per_h(air / (self.afr * (lam or (1.6 if diesel else 1.0))))
 
     def fill_update(self, live):
         now = time.time()
@@ -280,9 +307,7 @@ class Trip:
         old_ve = self.ve
         self.ve = round(max(0.4, min(1.2, self.ve * factor)), 4)
         try:
-            p = car_profile()
-            p["volumetric_efficiency"] = self.ve
-            cars.save(p)
+            cars.update(self.car, volumetric_efficiency=self.ve)
         except Exception:
             pass
         rec = {"at": time.time(), "pumped_l": litres, "estimated_l": round(est, 2), "km": round(km, 1),
@@ -454,6 +479,8 @@ class Trip:
         d["cost"] = round(d["fuel_l"] * self.price, 2)
         d["currency"] = self.cur
         d["price"] = self.price
+        d["fuel_unit"] = self.unit
+        d["fuel"] = self.fuel
         d["avg_kmpl"] = round(d["distance_km"] / d["fuel_l"], 1) if d["fuel_l"] > 0.02 and d["distance_km"] > 0.2 else None
         d["fuel_l"] = round(d["fuel_l"], 3)
         d["distance_km"] = round(d["distance_km"], 2)
@@ -868,10 +895,13 @@ class CarReader(threading.Thread):
         v["profile"] = car_profile()
         guess = cars.match(v.get("vin"), v.get("calibration_ids") or [])
         if guess and guess != cars.active_id():
-            self.switch_car(guess, f"recognised by VIN {v.get('vin')!r} / calibration {v.get('calibration_ids')}")
+            self.switch_car(guess, "recognised by its VIN" if v.get("vin") else "recognised by its calibration")
             raise RuntimeError(f"this is the {cars.load(guess).get('short', guess)}; switching profile")
-        if not self.s.conn.get("replay"):
-            cars.learn_vin(cars.active_id(), v.get("vin"))
+        if not self.s.conn.get("replay") and not guess:
+            # Not linked to any car: link the active car if it has no VIN yet, else it's another car to set up.
+            if not cars.learn_vin(cars.active_id(), v.get("vin")):
+                v["other_car"] = True
+        v["profile"] = car_profile()
         with self.s.lock:
             self.s.vehicle = v
             self.s.bump()
@@ -1103,12 +1133,22 @@ class CarReader(threading.Thread):
     mfr_targets = []
 
     def scanner(self):
+        """Brand-specific module reader, or None for makes without published definitions (standard OBD only)."""
         import hyundai
-        return hyundai.Scanner(self, log=lambda m: print(m, flush=True), make=car_profile().get("make", "Hyundai"))
+        make = hyundai.make_key(car_profile().get("make"))
+        if not make:
+            return None
+        return hyundai.Scanner(self, log=lambda m: print(m, flush=True), make=make)
 
     def scan_modules(self):
         import hyundai
         sc = self.scanner()
+        if sc is None:
+            with self.s.lock:
+                self.s.modules.update(running=False, progress=None, updated=time.time(),
+                                      unsupported=car_profile().get("make") or "this car")
+                self.s.bump()
+            return
         with self.s.lock:
             self.s.modules.update(running=True, progress={"i": 0, "n": len(sc.modules)})
             self.s.conn["status_note"] = "scanning vehicle modules"
@@ -1475,11 +1515,23 @@ def ser_status(s):
     return {"mil": bool(s.MIL), "dtc_count": int(s.DTC_count), "ignition": s.ignition_type, "tests": tests}
 
 
-WMI = {"MAL": "Hyundai (India)", "MA3": "Maruti Suzuki", "MAT": "Tata Motors", "MAJ": "Ford India", "MA1": "Mahindra",
-       "MAK": "Honda Cars India", "MBH": "Suzuki (India)", "MBJ": "Toyota Kirloskar", "MEX": "Volkswagen India",
-       "MZB": "Kia (India)", "MZ7": "MG Motor India", "MBL": "Hero MotoCorp", "MC2": "Volvo Eicher",
-       "KMH": "Hyundai (Korea)", "KNA": "Kia (Korea)", "JHM": "Honda (Japan)", "JT": "Toyota (Japan)",
-       "WVW": "Volkswagen", "WBA": "BMW", "WDD": "Mercedes-Benz", "1HG": "Honda (USA)", "SAL": "Land Rover"}
+# World Manufacturer Identifier (first 3 VIN characters) -> (maker shown, make used for the car profile).
+# From the public WMI lists (Wikipedia / Wikibooks "World Manufacturer Identifier"); unknown codes show as unknown.
+WMI = {
+    "MAL": ("Hyundai Motor India", "Hyundai"), "MA3": ("Maruti Suzuki India", "Maruti Suzuki"),
+    "MBH": ("Maruti Suzuki (export)", "Maruti Suzuki"), "MAT": ("Tata Motors", "Tata"), "MA1": ("Mahindra & Mahindra", "Mahindra"),
+    "MAJ": ("Ford India", "Ford"), "MAK": ("Honda Cars India", "Honda"), "MBJ": ("Toyota Kirloskar Motor", "Toyota"),
+    "MZB": ("Kia India", "Kia"), "MZ7": ("MG Motor India", "MG"), "MEE": ("Renault India", "Renault"),
+    "MDH": ("Nissan Motor India", "Nissan"), "MEX": ("Škoda Auto Volkswagen India", "Volkswagen"),
+    "MCA": ("FCA India (Jeep, Fiat)", "Jeep"), "MAH": ("Fiat India", "Fiat"), "MA6": ("General Motors India", "Chevrolet"),
+    "MA7": ("Hindustan Motors", "Hindustan"), "MC1": ("Force Motors", "Force"), "M3G": ("Isuzu Motors India", "Isuzu"),
+    "MBR": ("Mercedes-Benz India", "Mercedes-Benz"),
+    "KMH": ("Hyundai (Korea)", "Hyundai"), "KNA": ("Kia (Korea)", "Kia"), "KNM": ("Renault Samsung (Korea)", "Renault"),
+    "JHM": ("Honda (Japan)", "Honda"), "JTD": ("Toyota (Japan)", "Toyota"), "JT": ("Toyota (Japan)", "Toyota"),
+    "MRH": ("Honda (Thailand)", "Honda"), "MR0": ("Toyota (Thailand)", "Toyota"), "MMB": ("Mitsubishi (Thailand)", "Mitsubishi"),
+    "WVW": ("Volkswagen", "Volkswagen"), "WBA": ("BMW", "BMW"), "WDD": ("Mercedes-Benz", "Mercedes-Benz"),
+    "1HG": ("Honda (USA)", "Honda"), "SAL": ("Land Rover", "Land Rover"),
+}
 YEARS = "ABCDEFGHJKLMNPRSTVWXY123456789"
 
 
@@ -1502,7 +1554,7 @@ def annotate_module_dtcs(mods):
                 x["flags"] = [n for bit, n in [(0, "failing now"), (2, "pending"), (3, "confirmed"), (5, "failed before"),
                                                (6, "test not run since codes were cleared"), (7, "warning lamp")] if st & (1 << bit)]
             base = (x.get("code") or "")[:5]
-            x["desc"] = obd.codes.DTC.get(base) or ("Hyundai-specific code" if base[1:2] in ("1", "3") else None)
+            x["desc"] = obd.codes.DTC.get(base) or ("Manufacturer-specific code" if base[1:2] in ("1", "3") else None)
             out.append(x)
         m["dtcs"] = out
     return mods
@@ -1515,7 +1567,9 @@ def car_profile():
 def decode_vin(vin):
     out = {}
     wmi = vin[:3].upper()
-    out["maker"] = WMI.get(wmi) or WMI.get(wmi[:2])
+    hit = WMI.get(wmi) or WMI.get(wmi[:2])
+    if hit:
+        out["maker"], out["make"] = hit
     if len(vin) == 17:
         c = vin[9].upper()
         if c in YEARS:
@@ -1760,6 +1814,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
         if u.path == "/api/cars":
             return self.send(200, json.dumps(cars.listing()))
+        if u.path == "/api/presets":
+            return self.send(200, json.dumps(cars.presets(), ensure_ascii=False))
+        if u.path.startswith("/api/cars/"):
+            try:
+                return self.send(200, json.dumps(cars.full(u.path.rsplit("/", 1)[1]), ensure_ascii=False))
+            except Exception:
+                return self.send(404, '{"error":"no such car"}')
         if u.path == "/api/trips":
             import trips
             return self.send(200, json.dumps(trips.index()))
@@ -1839,6 +1900,39 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/wake":
             READER.wake_now = True
             return self.send(200, '{"ok":true}')
+        if u.path == "/api/cars/save":
+            # Add or edit one of the user's cars (the My car screen). Body: JSON profile.
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                data = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+                was = cars.active_id()
+                p = cars.save_user(data)
+            except Exception as e:
+                return self.send(400, json.dumps({"error": f"{type(e).__name__}: {e}"}))
+            replay = STATE.conn.get("replay")
+            if replay and data.get("activate"):
+                cars.remember_user(p["id"])           # in use once the recorded drive stops
+            elif not replay and (data.get("activate") or was == cars.UNKNOWN):
+                READER.switch_car(p["id"], "set up in the app")
+            elif p["id"] == was:
+                with STATE.lock:                      # same car edited: new price/engine take effect now
+                    STATE.vehicle["profile"] = car_profile()
+                    STATE.vehicle.pop("other_car", None)
+                    STATE.trip.apply_profile()
+                    STATE.bump()
+            return self.send(200, json.dumps({"ok": True, "id": p["id"]}))
+        if u.path == "/api/cars/delete":
+            cid = qs.get("id", [""])[0]
+            try:
+                cars.delete_user(cid)
+            except ValueError as e:
+                return self.send(400, json.dumps({"error": str(e)}))
+            if cars.active_id() != STATE.trip.car:     # it was the car in use
+                nxt = (cars.user_ids() or [cars.UNKNOWN])[0]
+                cars.set_active(nxt)
+                if not STATE.conn.get("replay"):
+                    READER.switch_car(nxt, "previous car deleted")
+            return self.send(200, '{"ok":true}')
         if u.path == "/api/car":
             cid = qs.get("id", [""])[0]
             try:
@@ -1868,7 +1962,7 @@ class Handler(BaseHTTPRequestHandler):
                 price = 0
             if not 1 <= price <= 10000:
                 return self.send(400, '{"error":"price must be a number per litre"}')
-            cars.set_setting("fuel_price", price)
+            cars.update(cars.active_id(), fuel_price=price)
             with STATE.lock:
                 STATE.trip.price = price
                 STATE.vehicle.setdefault("profile", {})["fuel_price"] = price
