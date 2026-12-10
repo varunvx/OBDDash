@@ -120,7 +120,7 @@ fun TripScreen(vm: DashViewModel, d: Dash, onOpenTrip: (String) -> Unit) {
                         }
                     }
                 }
-                FuelPriceRow(vm, t.price, cur)
+                FuelPriceRow(vm, t.price, cur, d.vehicle.profile?.fuelName ?: "Petrol", t.fuelUnit)
                 Spacer(Modifier.height(12.dp))
             }
             item { TripHero(t, topic("mileage")) }
@@ -157,11 +157,11 @@ fun TripScreen(vm: DashViewModel, d: Dash, onOpenTrip: (String) -> Unit) {
 
 @Composable
 private fun TripHero(t: Trip, mileage: Explain?) {
-    val (fuelV, fuelU) = Fmt.fuel(t.fuelL)
+    val (fuelV, fuelU) = if (t.fuelUnit == "kg") (if (t.fuelL < 1) "%d".format((t.fuelL * 1000).toLong()) to "g" else "%.2f".format(t.fuelL) to "kg") else Fmt.fuel(t.fuelL)
     val tiles = listOf(
-        listOf("Mileage now", t.kmplNow?.let { "%.1f".format(it) } ?: if (t.lph != null) "idle" else "—", if (t.kmplNow != null) "km/L" else "",
-            t.lph?.let { "burning %.1f L per hour".format(it) } ?: ""),
-        listOf("Trip average", t.avgKmpl?.let { "%.1f".format(it) } ?: "—", if (t.avgKmpl != null) "km/L" else "",
+        listOf("Mileage now", t.kmplNow?.let { "%.1f".format(it) } ?: if (t.lph != null) "idle" else "—", if (t.kmplNow != null) "km/${t.fuelUnit}" else "",
+            t.lph?.let { "burning %.1f ${t.fuelUnit} per hour".format(it) } ?: ""),
+        listOf("Trip average", t.avgKmpl?.let { "%.1f".format(it) } ?: "—", if (t.avgKmpl != null) "km/${t.fuelUnit}" else "",
             t.avgKmpl?.let { "%.1f L/100 km".format(100 / it) } ?: "needs a few hundred metres"),
         listOf("Fuel used", fuelV, fuelU, "including ${Fmt.dur(t.idleS)} of idling"),
         listOf("Trip cost", Fmt.money(t.currency, t.cost), "", "%.1f km driven".format(t.distanceKm)),

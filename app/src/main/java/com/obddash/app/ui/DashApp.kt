@@ -103,6 +103,15 @@ fun DashApp(
     var tripOpen by remember { mutableStateOf<String?>(null) }
     var explain by remember { mutableStateOf<Explain?>(null) }
     val snack = remember { SnackbarHostState() }
+    var carSetup by remember { mutableStateOf<CarSetupRequest?>(null) }
+    var setupOffered by rememberSaveable { mutableStateOf(false) }
+    // First connection to a real car with no car set up: open the setup once.
+    LaunchedEffect(dash?.vehicle?.profile?.unset, dash?.conn?.status) {
+        val d = dash ?: return@LaunchedEffect
+        if (!setupOffered && d.vehicle.profile?.unset == true && !d.conn.replay && !d.conn.demo && d.conn.status == "connected") {
+            setupOffered = true; carSetup = CarSetupRequest()
+        }
+    }
 
     LaunchedEffect(Unit) { vm.start() }
     LaunchedEffect(message) {
@@ -111,7 +120,7 @@ fun DashApp(
     BackHandler(enabled = tripOpen != null) { tripOpen = null }
     BackHandler(enabled = tripOpen == null && tab != Tab.Live) { tab = Tab.Live }
 
-    CompositionLocalProvider(LocalExplain provides { explain = it }) {
+    CompositionLocalProvider(LocalExplain provides { explain = it }, LocalCarSetup provides { carSetup = it }) {
         Scaffold(
             topBar = {
                 if (tripOpen != null) {
@@ -148,6 +157,7 @@ fun DashApp(
                 } else {
                     Column(Modifier.fillMaxSize()) {
                         ConnBanner(d.conn, reachable, vm)
+                        if (d.vehicle.otherCar && !d.conn.replay) OtherCarBanner { carSetup = CarSetupRequest() }
                         Box(Modifier.weight(1f)) {
                             val open = tripOpen
                             when {
@@ -164,6 +174,8 @@ fun DashApp(
             }
         }
         explain?.let { ExplainSheet(it) { explain = null } }
+        val d = dash
+        carSetup?.let { r -> if (d != null) CarSetupDialog(vm, d, r) { carSetup = null } }
     }
 }
 
@@ -245,5 +257,15 @@ private fun Starting(note: String) {
         CircularProgressIndicator()
         Spacer(Modifier.height(20.dp))
         Text(note, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun OtherCarBanner(onSetUp: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("This looks like a different car from your saved ones.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = onSetUp) { Text("Set it up") }
+        }
     }
 }

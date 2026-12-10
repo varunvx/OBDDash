@@ -37,7 +37,22 @@ data class Profile(
     val fuelPrice: Double?,
     val currency: String,
     val source: String?,
-)
+    val model: String? = null,
+    val fuel: String = "petrol",
+    val fuelUnit: String = "L",
+    val engineCc: Int? = null,
+    val cylinders: Int? = null,
+    val tank: Double? = null,
+    /** No car set up yet: the engine uses generic petrol values. */
+    val unset: Boolean = false,
+) {
+    /** "Petrol", "Diesel", "CNG" ... for labels like "Petrol price". */
+    val fuelName: String get() = fuelLabel(fuel)
+}
+
+fun fuelLabel(fuel: String?): String = when (fuel) {
+    "cng" -> "CNG"; "lpg" -> "LPG"; "diesel" -> "Diesel"; "hybrid" -> "Petrol"; else -> "Petrol"
+}
 
 data class Vehicle(
     val vin: String?,
@@ -47,6 +62,10 @@ data class Vehicle(
     val ecuNames: List<String>,
     val modelYears: List<Int>,
     val profile: Profile?,
+    /** Make guessed from the VIN's first three characters, e.g. "Hyundai". */
+    val make: String? = null,
+    /** The connected car's VIN belongs to none of the saved cars (and the active one has another VIN). */
+    val otherCar: Boolean = false,
 )
 
 data class Reading(
@@ -112,7 +131,7 @@ data class CarModule(
     val pastDtcs get() = dtcs.filter { !it.active }
 }
 
-data class Modules(val running: Boolean, val progress: String?, val list: List<CarModule>)
+data class Modules(val running: Boolean, val progress: String?, val list: List<CarModule>, val unsupported: String? = null)
 
 data class FillLast(
     val at: Double?,
@@ -145,6 +164,7 @@ data class Trip(
     val idleFuelL: Double?,
     val cost: Double,
     val price: Double?,
+    val fuelUnit: String = "L",
     val currency: String,
     val method: String?,
     val fill: Fill?,
@@ -186,7 +206,21 @@ data class CarChoice(
     val variant: String?,
     val year: Int?,
     val active: Boolean,
+    val make: String? = null,
+    val model: String? = null,
+    val fuel: String? = null,
+    /** A bundled car from the recorded drives, not the user's. */
+    val sample: Boolean = false,
+    /** Linked to a VIN, so it is picked automatically when that car connects. */
+    val linked: Boolean = false,
 )
+
+data class CarVariant(val name: String, val fuel: String, val engineCc: Int?, val cylinders: Int?, val tank: Double?)
+
+data class CarPreset(val id: String, val make: String, val model: String, val from: Int?, val to: Int?, val variants: List<CarVariant>) {
+    val years: String get() = "${from ?: ""}–${to ?: "now"}"
+    val title: String get() = "$make $model"
+}
 
 data class Highlight(val value: Double?, val at: Double?, val unit: String?)
 
@@ -249,7 +283,7 @@ object Parse {
         dtcs = dtcs(o.optJSONObject("dtcs") ?: JSONObject()),
         mode06 = o.arr("mode06").mapObj(::monitor),
         modules = (o.optJSONObject("modules") ?: JSONObject()).let { m ->
-            Modules(m.optBoolean("running"), m.str("progress"), m.arr("list").mapObj(::module))
+            Modules(m.optBoolean("running"), m.str("progress"), m.arr("list").mapObj(::module), m.str("unsupported"))
         },
         trip = o.obj("trip")?.let(::trip),
     )
@@ -277,6 +311,8 @@ object Parse {
         ecuNames = v.arr("ecu_names").strings(),
         modelYears = v.arr("model_year_candidates").let { a -> (0 until a.length()).map { a.optInt(it) } },
         profile = v.obj("profile")?.let(::profile),
+        make = v.str("make"),
+        otherCar = v.optBoolean("other_car"),
     )
 
     private fun profile(p: JSONObject) = Profile(
@@ -292,6 +328,13 @@ object Parse {
         fuelPrice = p.dbl("fuel_price"),
         currency = p.optString("currency", "₹"),
         source = p.str("source"),
+        model = p.str("model"),
+        fuel = p.optString("fuel", "petrol"),
+        fuelUnit = p.optString("fuel_unit", "L"),
+        engineCc = p.int("engine_cc"),
+        cylinders = p.int("cylinders"),
+        tank = p.dbl("tank"),
+        unset = p.optBoolean("unset"),
     )
 
     private fun reading(r: JSONObject) = Reading(
@@ -384,6 +427,7 @@ object Parse {
         idleFuelL = t.dbl("idle_fuel_l"),
         cost = t.dbl("cost") ?: 0.0,
         price = t.dbl("price"),
+        fuelUnit = t.optString("fuel_unit", "L"),
         currency = t.optString("currency", "₹"),
         method = t.str("method"),
         fill = t.obj("fill")?.let { f ->
@@ -398,8 +442,14 @@ object Parse {
         },
     )
 
+    fun presets(o: JSONObject): List<CarPreset> = o.arr("cars").mapObj { c ->
+        CarPreset(c.optString("id"), c.optString("make"), c.optString("model"), c.int("from"), c.int("to"),
+            c.arr("variants").mapObj { v -> CarVariant(v.optString("name"), v.optString("fuel", "petrol"), v.int("engine_cc"), v.int("cylinders"), v.dbl("tank")) })
+    }
+
     fun cars(a: JSONArray): List<CarChoice> = a.mapObj {
-        CarChoice(it.optString("id"), it.optString("name"), it.str("variant"), it.int("year"), it.optBoolean("active"))
+        CarChoice(it.optString("id"), it.optString("name"), it.str("variant"), it.int("year"), it.optBoolean("active"),
+            it.str("make"), it.str("model"), it.str("fuel"), it.optBoolean("sample"), it.optBoolean("linked"))
     }
 
     private fun highlight(o: JSONObject?): Highlight? =

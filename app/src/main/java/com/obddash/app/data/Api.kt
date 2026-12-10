@@ -78,6 +78,32 @@ object Api {
 
     suspend fun post(path: String): JSONObject = JSONObject(call(path, "POST").ifBlank { "{}" })
 
+    /** POST with a JSON body. */
+    suspend fun postJson(path: String, body: JSONObject): JSONObject = withContext(Dispatchers.IO) {
+        val bytes = body.toString().toByteArray(Charsets.UTF_8)
+        val c = open(path, "GET").apply {
+            requestMethod = "POST"; doOutput = true
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            setFixedLengthStreamingMode(bytes.size)
+        }
+        try {
+            c.outputStream.use { it.write(bytes) }
+            val code = c.responseCode
+            val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            if (code >= 400) throw ApiError(code, text)
+            JSONObject(text.ifBlank { "{}" })
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /** Popular cars with typical specs (assets/obd/cars_presets.json). */
+    suspend fun presets(): List<CarPreset> = Parse.presets(JSONObject(call("/api/presets")))
+    suspend fun car(id: String): JSONObject = JSONObject(call("/api/cars/" + enc(id)))
+    /** Adds (no "id") or edits a car; returns its id. */
+    suspend fun saveCar(car: JSONObject): String = postJson("/api/cars/save", car).optString("id")
+    suspend fun deleteCar(id: String) = post("/api/cars/delete?id=" + enc(id))
+
     suspend fun startTrip() = post("/api/trip/start")
     suspend fun endTrip() = post("/api/trip/end")
     suspend fun resetTrip() = post("/api/trip/reset")
